@@ -1,10 +1,10 @@
 case_settings:
-  integrator: 'euler' # 'euler' | 'body' | 'zero_gravity' | 'billiard'
+  integrator: 'implicit_euler' # 'euler' | 'body' | 'zero_gravity' | 'billiard'
   acceleration_model: 'einsum' # 'einsum' | 'numexpr' | 'cycles'
 
   gravitational_constant: 6.6743e-11
   enable_3d: true
-  end_time: 3_153_600_000
+  end_time: 3153600000
   write_period: 1000
   custom_time_step: 100
   draw_every: 10
@@ -12,6 +12,7 @@ case_settings:
   use_gravity_parameters: true
   location: 500@0
   config_name: c_2023_a3_sky
+  bodies_number: 12
 
   calculate_barycenter: False
   barycenter_reference_frame: False

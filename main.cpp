@@ -22,18 +22,16 @@ int draw(int argc, char *argv[], std::string& config_path, std::string& config_n
     double y;
     for (int body_index = 0; body_index < yaml_reader.get_N(); body_index++) {
         std::ifstream file(config_path + "/body" + std::to_string(body_index) + ".txt");
-        std::cout << yaml_reader.get_steps();
         for (int i = 0; i < yaml_reader.get_steps(); i++) {
             file >> x >> y;
             positions[body_index][i].set_x(x);
             positions[body_index][i].set_y(y);
-            // std::cout << positions[body_index][i];
         }
     }
     QApplication a(argc, argv);
     MainScene scene = MainScene(yaml_reader.get_N(), yaml_reader.get_steps(), yaml_reader.get_draw_every(), positions);
     scene.resize(1280, 720);
-    scene.show();
+    scene.showFullScreen();
 
     int result = QApplication::exec();
     for (int i = 0; i < yaml_reader.get_N(); i++) {
