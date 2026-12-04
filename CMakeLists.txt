@@ -1,21 +1,19 @@
-
 cmake_minimum_required(VERSION 3.20)
-
-project(n_body_astro_cpp)
+project(n_body_astro_cpp LANGUAGES C CXX)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
-set(CMAKE_POLICY_VERSION_MINIMUM 3.5)
+list(APPEND CMAKE_PREFIX_PATH "C:/Qt/6.12.1/mingw_64")
+find_package(Qt6 6.5 REQUIRED COMPONENTS Core Widgets OpenGL)
+qt_standard_project_setup()
 
 
 include(FetchContent)
-
+set(CMAKE_POLICY_VERSION_MINIMUM 3.5)
 set(YAML_BUILD_SHARED_LIBS OFF CACHE BOOL "" FORCE)
 set(YAML_CPP_BUILD_TESTS OFF CACHE BOOL "" FORCE)
-set(YAML_BUILD_TESTS OFF CACHE BOOL "" FORCE)
-set(YAML_BUILD_TOOLS OFF CACHE BOOL "" FORCE)
 set(YAML_CPP_BUILD_TOOLS OFF CACHE BOOL "" FORCE)
 
 FetchContent_Declare(
@@ -24,12 +22,12 @@ FetchContent_Declare(
         GIT_TAG 0.8.0
         GIT_SHALLOW TRUE
 )
-
 FetchContent_MakeAvailable(yaml-cpp)
 
-
-add_executable(n_body_astro_cpp
+qt_add_executable(n_body_astro_cpp
         main.cpp
+        src/mainwindow.cpp
+        src/mainwindow.hpp
         src/body.cpp
         src/vec2.cpp
         src/simulation.cpp
@@ -37,15 +35,18 @@ add_executable(n_body_astro_cpp
         src/methods.cpp
         src/yaml_reader.cpp
 )
+
+target_link_libraries(n_body_astro_cpp PRIVATE
+        Qt6::Core
+        Qt6::Widgets
+        Qt6::OpenGL
+        yaml-cpp::yaml-cpp
+)
+
+if(WIN32)
+    target_link_libraries(n_body_astro_cpp PRIVATE opengl32)
+endif()
+
 set_target_properties(n_body_astro_cpp PROPERTIES
         RUNTIME_OUTPUT_DIRECTORY "${CMAKE_SOURCE_DIR}"
-)
-target_link_options(n_body_astro_cpp  PRIVATE
-        -static
-        -static-libgcc
-        -static-libstdc++
-)
-target_link_libraries(n_body_astro_cpp
-        PRIVATE
-        yaml-cpp::yaml-cpp
 )

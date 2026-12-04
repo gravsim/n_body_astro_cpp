@@ -3,8 +3,27 @@
 #include "src/yaml_reader.hpp"
 #include "src/simulation.hpp"
 
+#include "src/mainwindow.hpp"
 
-int main() {
+#include <QApplication>
+#include <QGuiApplication>
+
+
+
+
+
+int main(int argc, char *argv[]) {
+
+    QApplication a(argc, argv);
+    MainScene w;
+    w.resize(1280, 720);
+    w.show();
+    return QApplication::exec();
+
+
+    system("pause");
+    return 0;
+
     std::string config_name;
     std::cout << "Enter config_name: ";
     std::cin >> config_name;
