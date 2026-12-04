@@ -1,7 +1,7 @@
 #ifndef MAINWINDOW_H
 #define MAINWINDOW_H
 
-
+#include "vec2.hpp"
 #include <QOpenGLWindow>
 #include <QTimer>
 
@@ -9,14 +9,18 @@
 class MainScene: public QOpenGLWindow  {
     Q_OBJECT
 private:
-    double t;
+    int step;
     QTimer timer;
+    Vec2** positions;
+    int bodies_number;
+    int steps;
 protected:
     void initializeGL() override;
     void resizeGL(int w, int h) override;
     void paintGL() override;
+    double get_scene_size();
 public:
-    MainScene();
+    MainScene(int new_bodies_number, int new_steps, Vec2** new_positions);
 public slots:
     void change_position();
 };

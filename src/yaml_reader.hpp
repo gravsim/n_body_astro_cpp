@@ -5,6 +5,8 @@
 
 class Yaml_reader {
 private:
+    std::string config_path;
+    std::string config_name;
     int N;
     double G;
     double end_time;
@@ -14,7 +16,7 @@ private:
     YAML::Node bodies_config;
     std::ofstream* outfiles;
 public:
-    explicit Yaml_reader(std::string& config_name);
+    explicit Yaml_reader(std::string& config_path, std::string& config_name);
     ~Yaml_reader();
     void set_directory();
     void set_bodies(Simulation& simulation);

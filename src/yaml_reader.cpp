@@ -6,8 +6,10 @@
 #include <fstream>
 
 
-Yaml_reader::Yaml_reader(std::string& config_name) {
-    YAML::Node config = YAML::LoadFile("cases/" + config_name + ".yaml");
+Yaml_reader::Yaml_reader(std::string& config_path, std::string& config_name) {
+    this->config_path = config_path;
+    this->config_name = config_name;
+    YAML::Node config = YAML::LoadFile(config_path + "/" + config_name + ".yaml");
     YAML::Node case_settings = config["case_settings"];
 
     this->bodies_config = config["bodies"];
@@ -18,7 +20,6 @@ Yaml_reader::Yaml_reader(std::string& config_name) {
     this->timestep = case_settings["custom_time_step"].as<double>();
     this->integrator = case_settings["integrator"].as<std::string>();
     this->outfiles = nullptr;
-    set_directory();
 }
 
 
@@ -40,6 +41,7 @@ void Yaml_reader::set_directory() {
     std::string res = "results/";
     std::string dir_name = res + output;
     std::filesystem::create_directory(dir_name);
+    std::filesystem::copy_file(config_path + "/" + config_name + ".yaml", dir_name + "/" + config_name + ".yaml", std::filesystem::copy_options::overwrite_existing);
     outfiles = new std::ofstream[N];
     for (int i = 0; i < N; i++) {
         std::string output_name = dir_name + "/body" + std::to_string(i) + ".txt";

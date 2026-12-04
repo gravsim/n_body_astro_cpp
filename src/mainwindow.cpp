@@ -1,47 +1,78 @@
 #include "mainwindow.hpp"
 
 
+GLfloat colors[10][3] = {{1, 0, 0}, {0, 1, 0}, {0.1, 0.4, 1}};
 
-MainScene::MainScene() {
+
+MainScene::MainScene(int new_bodies_number, int new_steps, Vec2** new_positions) {
     setTitle("N-body-astro-cpp");
     connect(&timer, SIGNAL(timeout()), this, SLOT(change_position()));
-    timer.start(10);
+    double fps = 60;
+    timer.start(1000 / fps);
+    positions = new_positions;
+    step = 0;
+    bodies_number = new_bodies_number;
+    steps = new_steps;
 }
 
+
 void MainScene::initializeGL() {
-    glClearColor(1.0, 1.0, 1.0, 1.0);
-};
+    glClearColor(0.0, 0.0, 0.0, 1.0);
+}
 
 
 void MainScene::resizeGL(int w, int h) {
     double aspect = double(w) / h;
     glMatrixMode(GL_PROJECTION);
     glLoadIdentity();
-    glOrtho(-aspect, aspect, -1, 1, -10, 10);
+    double sceneSize = get_scene_size() * 1.1;
+    glOrtho(-aspect * sceneSize, aspect * sceneSize, -sceneSize, sceneSize, -10, 10);
     glViewport(0, 0, w, h);
     glMatrixMode(GL_MODELVIEW);
-};
+}
+
 
 void MainScene::paintGL() {
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+    int circle_sides = 50;
+    double radius = 0.05;
+    glLineWidth(3.0);
+    for (int body_index = 0; body_index < bodies_number; body_index++) {
+        glColor3fv(colors[body_index]);
+        glLoadIdentity();
+        glTranslated(positions[body_index][step].get_x(), positions[body_index][step].get_y(), 0);
+        glBegin(GL_TRIANGLE_FAN);
 
-    // glTranslatef(0, 0, z);
-    int N = 10;
-    double radius = 0.2;
-    glColor3f(1, 0.5, 0);
-    glLoadIdentity();
-    glTranslated(radius * std::cos(t), radius * std::sin(t), 0);
-    glBegin(GL_TRIANGLE_FAN);
-
-    for (int i = 0; i <= N; i++) {
-        double a = i * 2.0f * M_PI / N;
-        glVertex3f(radius * std::cos(a + t), radius * std::sin(a + t), 1);
+        for (int i = 0; i <= circle_sides; i++) {
+            double a = i * 2.0f * M_PI / circle_sides;
+            glVertex3f(radius * std::cos(a), radius * std::sin(a), 1);
+        }
+        glEnd();
+        glLoadIdentity();
+        glBegin(GL_LINE_STRIP);
+        for (int i = 0; i <= step; i++) {
+            glVertex3f(positions[body_index][i].get_x(), positions[body_index][i].get_y(), 0);
+        }
+        glEnd();
     }
+}
 
-    glEnd();
-};
 
 void MainScene::change_position() {
-    t += 0.01;
+    step = (step + 1) % steps;
     update();
+}
+
+
+double MainScene::get_scene_size() {
+    double scene_size = 0;
+    for (int i = 0; i < steps; i++) {
+        for (int body_index = 0; body_index < bodies_number; body_index++) {
+            double norm = positions[body_index][i].get_norm();
+            if (norm > scene_size) {
+                scene_size = norm;
+            }
+        }
+    }
+    return scene_size;
 }

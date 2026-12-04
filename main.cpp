@@ -4,31 +4,55 @@
 #include "src/simulation.hpp"
 
 #include "src/mainwindow.hpp"
+#include "src/vec2.hpp"
 
 #include <QApplication>
 #include <QGuiApplication>
+#include <fstream>
 
 
+int draw(int argc, char *argv[]) {
+    std::string config_path = "results/2026-Nov-15_19.30.33/";
+    std::string config_name = "broucke_a1";
+    Yaml_reader yaml_reader = Yaml_reader(config_path, config_name);
+    Vec2** positions = new Vec2*[yaml_reader.get_N()];
+    for (int i = 0; i < yaml_reader.get_N(); i++) {
+        positions[i] = new Vec2[5000];
+    }
 
+    std::string str;
+    double x;
+    double y;
+    for (int body_index = 0; body_index < yaml_reader.get_N(); body_index++) {
+        std::ifstream file("results/2026-Nov-15_19.30.33/body" + std::to_string(body_index) + ".txt");
+        for (int i = 0; i < 5000; i++) {
+            file >> x >> y;
+            positions[body_index][i].set_x(x);
+            positions[body_index][i].set_y(y);
+            // std::cout << positions[i] << "\n";
+        }
+    }
+
+    QApplication a(argc, argv);
+    MainScene scene = MainScene(yaml_reader.get_N(), 5000, positions);
+    scene.resize(1280, 720);
+    scene.show();
+
+    return QApplication::exec();
+    delete[] positions;
+}
 
 
 int main(int argc, char *argv[]) {
-
-    QApplication a(argc, argv);
-    MainScene w;
-    w.resize(1280, 720);
-    w.show();
-    return QApplication::exec();
-
-
-    system("pause");
-    return 0;
-
+    // draw(argc, argv);
+    std::string config_path;
     std::string config_name;
     std::cout << "Enter config_name: ";
-    std::cin >> config_name;
+    std::cin >> config_path >> config_name;
     std::cout << "Calculating: " << config_name << "\n";
-    Yaml_reader yaml_reader = Yaml_reader(config_name);
+    config_path = "cases/" + config_path;
+    Yaml_reader yaml_reader = Yaml_reader(config_path, config_name);
+    yaml_reader.set_directory();
     Simulation simulation = Simulation(
         yaml_reader.get_N(),
         yaml_reader.get_G(),
