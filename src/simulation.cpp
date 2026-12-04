@@ -13,7 +13,6 @@ Simulation::Simulation(int N, double G, double end_time, double write_period, do
     this->timestep = timestep;
     this->steps = static_cast<int>(end_time / timestep);
     this->write_steps = static_cast<int>(write_period / timestep);
-    this->steps = static_cast<int>(end_time / timestep);
     this->bodies = new Body[N];
 }
 

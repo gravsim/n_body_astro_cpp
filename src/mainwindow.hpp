@@ -14,13 +14,15 @@ private:
     Vec2** positions;
     int bodies_number;
     int steps;
+    double sceneSize;
+    int draw_every;
 protected:
     void initializeGL() override;
     void resizeGL(int w, int h) override;
     void paintGL() override;
     double get_scene_size();
 public:
-    MainScene(int new_bodies_number, int new_steps, Vec2** new_positions);
+    MainScene(int new_bodies_number, int new_steps, int draw_every, Vec2** new_positions);
 public slots:
     void change_position();
 };

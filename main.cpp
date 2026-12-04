@@ -11,44 +11,41 @@
 #include <fstream>
 
 
-int draw(int argc, char *argv[]) {
-    std::string config_path = "results/2026-Nov-15_19.30.33/";
-    std::string config_name = "broucke_a1";
+int draw(int argc, char *argv[], std::string& config_path, std::string& config_name) {
     Yaml_reader yaml_reader = Yaml_reader(config_path, config_name);
     Vec2** positions = new Vec2*[yaml_reader.get_N()];
     for (int i = 0; i < yaml_reader.get_N(); i++) {
-        positions[i] = new Vec2[5000];
+        positions[i] = new Vec2[yaml_reader.get_steps()];
     }
-
     std::string str;
     double x;
     double y;
     for (int body_index = 0; body_index < yaml_reader.get_N(); body_index++) {
-        std::ifstream file("results/2026-Nov-15_19.30.33/body" + std::to_string(body_index) + ".txt");
-        for (int i = 0; i < 5000; i++) {
+        std::ifstream file(config_path + "/body" + std::to_string(body_index) + ".txt");
+        std::cout << yaml_reader.get_steps();
+        for (int i = 0; i < yaml_reader.get_steps(); i++) {
             file >> x >> y;
             positions[body_index][i].set_x(x);
             positions[body_index][i].set_y(y);
-            // std::cout << positions[i] << "\n";
+            // std::cout << positions[body_index][i];
         }
     }
-
     QApplication a(argc, argv);
-    MainScene scene = MainScene(yaml_reader.get_N(), 5000, positions);
+    MainScene scene = MainScene(yaml_reader.get_N(), yaml_reader.get_steps(), yaml_reader.get_draw_every(), positions);
     scene.resize(1280, 720);
     scene.show();
 
-    return QApplication::exec();
+    int result = QApplication::exec();
+    for (int i = 0; i < yaml_reader.get_N(); i++) {
+        delete[] positions[i];
+    }
     delete[] positions;
+    return result;
 }
 
 
-int main(int argc, char *argv[]) {
-    // draw(argc, argv);
-    std::string config_path;
-    std::string config_name;
-    std::cout << "Enter config_name: ";
-    std::cin >> config_path >> config_name;
+
+void calculate(int argc, char *argv[], std::string& config_path, std::string& config_name) {
     std::cout << "Calculating: " << config_name << "\n";
     config_path = "cases/" + config_path;
     Yaml_reader yaml_reader = Yaml_reader(config_path, config_name);
@@ -82,7 +79,29 @@ int main(int argc, char *argv[]) {
     std::chrono::duration<double, std::milli> ms_double = t2 - t1;
     std::cout << "Calculation time: " << ms_double.count() / 1000 << " sec\n";
     std::cout << "Calculation complete. \n";
-    system("pause");
     delete integrator;
+    draw(argc, argv, yaml_reader.get_dir_name(), config_name);
+}
+
+
+int main(int argc, char *argv[]) {
+    std::string config_path;
+    std::string config_name;
+    std::cout << "Enter command (2 for help): ";
+    int command;
+    std::cin >> command;
+    switch (command) {
+        case 0:
+            std::cin >> config_path >> config_name;
+            calculate(argc, argv, config_path, config_name);
+            break;
+        case 1:
+            std::cin >> config_path >> config_name;
+            draw(argc, argv, config_path, config_name);
+            break;
+        default:
+            std::cout << "Help";
+    }
+    // system("pause");
     return 0;
 }

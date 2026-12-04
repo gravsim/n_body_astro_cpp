@@ -4,7 +4,7 @@
 GLfloat colors[10][3] = {{1, 0, 0}, {0, 1, 0}, {0.1, 0.4, 1}};
 
 
-MainScene::MainScene(int new_bodies_number, int new_steps, Vec2** new_positions) {
+MainScene::MainScene(int new_bodies_number, int new_steps, int draw_every, Vec2** new_positions) {
     setTitle("N-body-astro-cpp");
     connect(&timer, SIGNAL(timeout()), this, SLOT(change_position()));
     double fps = 60;
@@ -13,6 +13,8 @@ MainScene::MainScene(int new_bodies_number, int new_steps, Vec2** new_positions)
     step = 0;
     bodies_number = new_bodies_number;
     steps = new_steps;
+    sceneSize = get_scene_size();
+    this->draw_every = draw_every;
 }
 
 
@@ -25,8 +27,8 @@ void MainScene::resizeGL(int w, int h) {
     double aspect = double(w) / h;
     glMatrixMode(GL_PROJECTION);
     glLoadIdentity();
-    double sceneSize = get_scene_size() * 1.1;
-    glOrtho(-aspect * sceneSize, aspect * sceneSize, -sceneSize, sceneSize, -10, 10);
+    double global_Size = sceneSize * 1.1;
+    glOrtho(-aspect * global_Size, aspect * global_Size, -global_Size, global_Size, -10, 10);
     glViewport(0, 0, w, h);
     glMatrixMode(GL_MODELVIEW);
 }
@@ -35,7 +37,7 @@ void MainScene::resizeGL(int w, int h) {
 void MainScene::paintGL() {
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
     int circle_sides = 50;
-    double radius = 0.05;
+    double radius = 0.03 * sceneSize;
     glLineWidth(3.0);
     for (int body_index = 0; body_index < bodies_number; body_index++) {
         glColor3fv(colors[body_index]);
@@ -59,7 +61,7 @@ void MainScene::paintGL() {
 
 
 void MainScene::change_position() {
-    step = (step + 1) % steps;
+    step = (step + draw_every) % steps;
     update();
 }
 
