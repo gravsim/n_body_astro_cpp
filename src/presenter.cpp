@@ -79,7 +79,7 @@ void Presenter::write_positions_bin(Body* bodies) const {
 }
 
 
-void Presenter::read_positions_bin(Vec2** positions) const {
+void Presenter::read_positions_bin(Vec<2>** positions) const {
     std::ifstream file(config_path + "/body_positions.bin", std::ios::binary);
     for (int i = 0; i < write_steps; i++) {
         for (int body_index = 0; body_index < bodies_number; body_index++) {
@@ -93,7 +93,7 @@ void Presenter::read_positions_bin(Vec2** positions) const {
 }
 
 
-void Presenter::read_positions_txt(Vec2** positions) const {
+void Presenter::read_positions_txt(Vec<2>** positions) const {
     double x;
     double y;
     std::ifstream file(config_path + "/body_positions.txt");

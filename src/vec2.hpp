@@ -35,13 +35,28 @@ public:
     bool operator>=(const Vec& vec) const;
     bool operator<(const Vec& vec) const;
     bool operator>(const Vec& vec) const;
-    friend std::ostream& operator<<(std::ostream& out, const Vec& vec);
-    friend std::istream& operator>>(std::istream& in, Vec& vec);
 
-    friend double cross2(const Vec& a, const Vec& b);
-    friend double dot(const Vec& a, const Vec& b);
-    explicit operator double() const;
-    explicit operator int() const;
+    friend std::istream& operator>>(std::istream& in, Vec<2>& vec);
 };
 
-Vec operator*(double coefficient, const Vec& vec);
+
+template<>
+inline Vec<2> operator*(double coefficient, const Vec<2>& vec) {
+    return vec * coefficient;
+}
+
+
+template<>
+std::ostream& operator<<(std::ostream& out, const Vec<2>& vec);
+
+
+
+template<>
+double cross2(const Vec<2>& a, const Vec<2>& b);
+
+
+template<>
+double dot(const Vec<2>& a, const Vec<2>& b);
+
+template<>
+int vectors_sign(const Vec<2>& point, const Vec<2>& start, const Vec<2>& end);

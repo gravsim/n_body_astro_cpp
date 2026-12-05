@@ -15,7 +15,7 @@ public:
 
 class Euler: public Integrator {
 protected:
-    Vec2* accelerations;
+    Vec<2>* accelerations;
 public:
     Euler(Body* bodies, int bodies_number, double timestep);
     ~Euler() override;
@@ -32,8 +32,8 @@ public:
 
 class RK2: public Integrator {
 protected:
-    Vec2* half_velocities;
-    Vec2* half_positions;
+    Vec<2>* half_velocities;
+    Vec<2>* half_positions;
 public:
     RK2(Body* bodies, int bodies_number, double timestep);
     ~RK2() override;
@@ -43,8 +43,8 @@ public:
 
 class Verlet: public Integrator {
 protected:
-    Vec2* old_positions;
-    Vec2* accelerations;
+    Vec<2>* old_positions;
+    Vec<2>* accelerations;
 public:
     Verlet(Body* bodies, int bodies_number, double timestep);
     ~Verlet() override;

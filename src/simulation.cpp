@@ -36,8 +36,8 @@ void Simulation::set_bodies(Presenter* presenter) const {
         YAML::Node body_node = presenter->get_bodies_config()["body" + std::to_string(i)];
         Body body = Body(G,
             body_node["mass"].as<double>(),
-        Vec2(body_node["position"][0].as<double>(), body_node["position"][1].as<double>()),
-        Vec2(body_node["velocity"][0].as<double>(), body_node["velocity"][1].as<double>()));
+        Vec<2>(body_node["position"][0].as<double>(), body_node["position"][1].as<double>()),
+        Vec<2>(body_node["velocity"][0].as<double>(), body_node["velocity"][1].as<double>()));
         set_body(i, body);
     }
 }

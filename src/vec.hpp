@@ -5,10 +5,12 @@ template<size_t D>
 class Vec
 {
 private:
-    double coordinates[D];
+    double _x;
+    double _y;
+    double _z;
 public:
     Vec();
-    Vec(double x, double y);
+    Vec(double x, double y, double z);
     double x() const;
     double y() const;
     double z() const;
@@ -34,14 +36,38 @@ public:
     bool operator>=(const Vec& vec) const;
     bool operator<(const Vec& vec) const;
     bool operator>(const Vec& vec) const;
-    friend std::ostream& operator<<(std::ostream& out, const Vec& vec);
-    friend std::istream& operator>>(std::istream& in, Vec& vec);
 
-    friend double cross2(const Vec& a, const Vec& b);
-    friend double dot(const Vec& a, const Vec& b);
-    explicit operator double() const;
-    explicit operator int() const;
+    friend std::istream& operator>>(std::istream& in, Vec<D>& vec) {
+        return in >> vec._x >> vec._y;
+    }
+
 };
 
 template<size_t D>
-Vec<D> operator*(double coefficient, const Vec<D>& vec);
+Vec<D> operator*(double coefficient, const Vec<D>& vec) {
+    return vec * coefficient;
+}
+
+
+template<size_t D>
+std::ostream& operator<<(std::ostream& out, const Vec<D>& vec);
+
+
+template<size_t D>
+double cross2(const Vec<D>& a, const Vec<D>& b);
+
+
+template<size_t D>
+double dot(const Vec<D>& a, const Vec<D>& b);
+
+
+template<size_t D>
+double distance(const Vec<D>& a, const Vec<D>& b);
+
+
+template<size_t D>
+int vectors_sign(const Vec<D>& point, const Vec<D>& start, const Vec<D>& end);
+
+
+template<size_t D>
+double cos_between(const Vec<D>& a, const Vec<D>& b);

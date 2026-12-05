@@ -172,18 +172,9 @@ bool Vec<2>::operator>(const Vec& vec) const {
 }
 
 
-Vec<2>::operator double() const {
-    return get_norm();
-}
-
-
-Vec<2>::operator int() const {
-    return (int)get_norm();
-}
-
-
+template<>
 std::ostream& operator<<(std::ostream& out, const Vec<2>& vec) {
-    out << "(" << vec._x << ", " << vec._y << ") ";
+    out << "(" << vec.x() << ", " << vec.y() << ") ";
     return out;
 }
 
@@ -198,21 +189,25 @@ Vec<2> Vec<2>::normalized() const {
 }
 
 
+
 double distance(const Vec<2>& a, const Vec<2>& b) {
     return (a - b).get_norm();
 }
 
 
+template<>
 double cross2(const Vec<2>& a, const Vec<2>& b) {
-    return a._x * b._y - a._y * b._x;
+    return a.x() * b.y() - a.y() * b.x();
 }
 
 
+template<>
 double dot(const Vec<2>& a, const Vec<2>& b) {
-    return a._x * b._x + a._y * b._y;
+    return a.x() * b.x() + a.y() * b.y();
 }
 
 
+template<>
 int vectors_sign(const Vec<2>& point, const Vec<2>& start, const Vec<2>& end) {
     Vec<2> edge = end - start;
     Vec<2> diff = point - start;
@@ -221,6 +216,7 @@ int vectors_sign(const Vec<2>& point, const Vec<2>& start, const Vec<2>& end) {
 }
 
 
+template<>
 double cos_between(const Vec<2>& a, const Vec<2>& b) {
     return dot(a.normalized(), b.normalized());
 }

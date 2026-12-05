@@ -11,7 +11,7 @@ Integrator::Integrator(Body* bodies, int bodies_number, double timestep):
 
 
 Euler::Euler(Body* bodies, int bodies_number, double timestep): Integrator(bodies, bodies_number, timestep) {
-    this->accelerations = new Vec2[bodies_number];
+    this->accelerations = new Vec<2>[bodies_number];
 }
 
 
@@ -22,11 +22,11 @@ Euler::~Euler() {
 
 void Euler::make_step(Body* bodies) {
     for (int i = 0; i < bodies_number; i++) {
-        accelerations[i] = Vec2{0, 0};
+        accelerations[i] = Vec<2>{0, 0};
     }
     for (int i = 0; i < bodies_number; i++) {
         for (int j = 0; j < i; j++) {
-            Vec2 force = get_force(bodies[i], bodies[j]);
+            Vec<2> force = get_force(bodies[i], bodies[j]);
             accelerations[i] += force * bodies[j].get_force_parameter();
             accelerations[j] -= force * bodies[i].get_force_parameter();
         }
@@ -44,7 +44,7 @@ Implicit_Euler::Implicit_Euler(Body* bodies, int bodies_number, double timestep)
 void Implicit_Euler::make_step(Body* bodies) {
     for (int i = 0; i < bodies_number; i++) {
         for (int j = 0; j < i; j++) {
-            Vec2 force = get_force(bodies[i], bodies[j]);
+            Vec<2> force = get_force(bodies[i], bodies[j]);
             bodies[i].add_velocity(force * bodies[j].get_force_parameter() * timestep);
             bodies[j].add_velocity(-force * bodies[i].get_force_parameter() * timestep);
         }
@@ -56,8 +56,8 @@ void Implicit_Euler::make_step(Body* bodies) {
 
 
 RK2::RK2(Body* bodies, int bodies_number, double timestep): Integrator(bodies, bodies_number, timestep) {
-    this->half_positions = new Vec2[bodies_number];
-    this->half_velocities = new Vec2[bodies_number];
+    this->half_positions = new Vec<2>[bodies_number];
+    this->half_velocities = new Vec<2>[bodies_number];
 }
 
 
@@ -74,7 +74,7 @@ void RK2::make_step(Body* bodies) {
     }
     for (int i = 0; i < bodies_number; i++) {
         for (int j = 0; j < i; j++) {
-            Vec2 force = get_force_pos(half_positions[i], half_positions[j]);
+            Vec<2> force = get_force_pos(half_positions[i], half_positions[j]);
             half_velocities[i] += force * bodies[j].get_force_parameter() * timestep / 2;
             half_velocities[j] -= force * bodies[i].get_force_parameter() * timestep / 2;
         }
@@ -84,7 +84,7 @@ void RK2::make_step(Body* bodies) {
     }
     for (int i = 0; i < bodies_number; i++) {
         for (int j = 0; j < i; j++) {
-            Vec2 force = get_force_pos(half_positions[i], half_positions[j]);
+            Vec<2> force = get_force_pos(half_positions[i], half_positions[j]);
             bodies[i].add_velocity(force * bodies[j].get_force_parameter() * timestep);
             bodies[j].add_velocity(-force * bodies[i].get_force_parameter() * timestep);
         }
@@ -96,11 +96,11 @@ void RK2::make_step(Body* bodies) {
 
 
 Verlet::Verlet(Body* bodies, int bodies_number, double timestep): Integrator(bodies, bodies_number, timestep) {
-    this->old_positions = new Vec2[bodies_number];
-    this->accelerations = new Vec2[bodies_number];
+    this->old_positions = new Vec<2>[bodies_number];
+    this->accelerations = new Vec<2>[bodies_number];
     for (int i = 0; i < bodies_number; i++) {
         for (int j = 0; j < i; j++) {
-            Vec2 force = get_force_pos(bodies[i].get_position(), bodies[j].get_position());
+            Vec<2> force = get_force_pos(bodies[i].get_position(), bodies[j].get_position());
             accelerations[i] += force * bodies[j].get_force_parameter();
             accelerations[j] -= force * bodies[i].get_force_parameter();
         }
@@ -121,17 +121,17 @@ Verlet::~Verlet() {
 
 void Verlet::make_step(Body* bodies) {
     for (int i = 0; i < bodies_number; i++) {
-        accelerations[i] = Vec2(0, 0);
+        accelerations[i] = Vec<2>(0, 0);
     }
     for (int i = 0; i < bodies_number; i++) {
         for (int j = 0; j < i; j++) {
-            Vec2 force = get_force_pos(bodies[i].get_position(), bodies[j].get_position());
+            Vec<2> force = get_force_pos(bodies[i].get_position(), bodies[j].get_position());
             accelerations[i] += force * bodies[j].get_force_parameter();
             accelerations[j] -= force * bodies[i].get_force_parameter();
         }
     }
     for (int i = 0; i < bodies_number; i++) {
-        Vec2 current = bodies[i].get_position();
+        Vec<2> current = bodies[i].get_position();
         bodies[i].set_position(2 * bodies[i].get_position() - old_positions[i] + accelerations[i] * timestep * timestep);
         old_positions[i] = current;
     }

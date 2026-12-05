@@ -21,12 +21,12 @@ int int_sign(double a) {
 
 
 template<size_t D>
-Vec<D>::Vec(): _x(0), _y(0) {
+Vec<D>::Vec(): _x(0), _y(0), _z(0){
 }
 
 
 template<size_t D>
-Vec<D>::Vec(double x, double y): _x(x), _y(y) {
+Vec<D>::Vec(double x, double y, double z): _x(x), _y(y), _z(z){
 }
 
 
@@ -103,11 +103,6 @@ Vec<D> Vec<D>::operator*(double coefficient) const {
     return Vec(_x * coefficient, _y * coefficient);
 }
 
-
-template<size_t D>
-Vec<D> operator*(double coefficient, const Vec<D>& vec) {
-    return vec * coefficient;
-}
 
 
 template<size_t D>
@@ -201,29 +196,10 @@ bool Vec<D>::operator>(const Vec& vec) const {
     return false;
 }
 
-
-template<size_t D>
-Vec<D>::operator double() const {
-    return get_norm();
-}
-
-
-template<size_t D>
-Vec<D>::operator int() const {
-    return (int)get_norm();
-}
-
-
 template<size_t D>
 std::ostream& operator<<(std::ostream& out, const Vec<D>& vec) {
-    out << "(" << vec._x << ", " << vec._y << ") ";
+    out << "(" << vec.x() << ", " << vec.y() << ") ";
     return out;
-}
-
-
-template<size_t D>
-std::istream& operator>>(std::istream& in, Vec<D>& vec) {
-    return in >> vec._x >> vec._y;
 }
 
 

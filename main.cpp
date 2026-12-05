@@ -15,9 +15,10 @@
 int draw(int argc, char *argv[], std::string& config_path, std::string& config_name) {
     std::cout << "Starting visualization.\n";
     Presenter presenter = Presenter(config_path, config_name);
-    Vec2** positions = new Vec2*[presenter.get_bodies_number()];
+    int D = presenter.get_enable_3d() ? 3 : 2;
+    Vec<2>** positions = new Vec<2>*[presenter.get_bodies_number()];
     for (int i = 0; i < presenter.get_bodies_number(); i++) {
-        positions[i] = new Vec2[presenter.get_write_steps()];
+        positions[i] = new Vec<2>[presenter.get_write_steps()];
     }
     presenter.read_positions_bin(positions);
     QApplication a(argc, argv);

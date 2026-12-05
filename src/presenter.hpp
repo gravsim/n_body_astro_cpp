@@ -29,11 +29,12 @@ public:
     void write_positions_bin(Body* bodies) const;
     void write_positions_txt(Body* bodies) const;
 
-    void read_positions_bin(Vec2** positions) const;
-    void read_positions_txt(Vec2** positions) const;
+    void read_positions_bin(Vec<2>** positions) const;
+    void read_positions_txt(Vec<2>** positions) const;
 
     int get_bodies_number() const {return bodies_number;}
     double get_G() const {return G;}
+    bool get_enable_3d() const {return enable_3d;}
     double get_end_time() const {return end_time;}
     double get_write_period() const {return write_period;}
     double get_timestep() const {return timestep;}
