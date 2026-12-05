@@ -3,7 +3,8 @@
 #include "simulation.hpp"
 #include "yaml-cpp/yaml.h"
 
-class Yaml_reader {
+
+class Presenter {
 private:
     std::string config_path;
     std::string config_name;
@@ -20,8 +21,8 @@ private:
     std::ofstream* outfiles;
 
 public:
-    explicit Yaml_reader(std::string& config_path, std::string& config_name);
-    ~Yaml_reader();
+    explicit Presenter(std::string& config_path, std::string& config_name);
+    ~Presenter();
     void set_directory();
     void set_bodies(Simulation& simulation);
     int get_N() const {return N;}

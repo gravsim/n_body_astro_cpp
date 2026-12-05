@@ -2,11 +2,11 @@
 #include "simulation.hpp"
 #include <filesystem>
 #include "yaml-cpp/yaml.h"
-#include "yaml_reader.hpp"
+#include "presenter.hpp"
 #include <fstream>
 
 
-Yaml_reader::Yaml_reader(std::string& config_path, std::string& config_name) {
+Presenter::Presenter(std::string& config_path, std::string& config_name) {
     this->config_path = config_path;
     this->config_name = config_name;
     YAML::Node config = YAML::LoadFile(config_path + "/" + config_name + ".yaml");
@@ -34,7 +34,7 @@ Yaml_reader::Yaml_reader(std::string& config_path, std::string& config_name) {
 }
 
 
-Yaml_reader::~Yaml_reader() {
+Presenter::~Presenter() {
     if (outfiles != nullptr) {
         for (int i = 0; i < N; i++) {
             outfiles[i].close();
@@ -44,7 +44,7 @@ Yaml_reader::~Yaml_reader() {
 }
 
 
-void Yaml_reader::set_directory() {
+void Presenter::set_directory() {
     std::filesystem::create_directory(dir_name);
     std::filesystem::copy_file(config_path + "/" + config_name + ".yaml", dir_name + "/" + config_name + ".yaml", std::filesystem::copy_options::overwrite_existing);
     outfiles = new std::ofstream[N];
@@ -55,7 +55,7 @@ void Yaml_reader::set_directory() {
 }
 
 
-void Yaml_reader::set_bodies(Simulation& simulation) {
+void Presenter::set_bodies(Simulation& simulation) {
     for (int i = 0; i < N; i++) {
         YAML::Node body_node = bodies_config["body" + std::to_string(i)];
         Body body = Body(G,

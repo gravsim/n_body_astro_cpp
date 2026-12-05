@@ -1,6 +1,6 @@
 
 #include <chrono>
-#include "src/yaml_reader.hpp"
+#include "src/presenter.hpp"
 #include "src/simulation.hpp"
 
 #include "src/mainwindow.hpp"
@@ -12,7 +12,8 @@
 
 
 int draw(int argc, char *argv[], std::string& config_path, std::string& config_name) {
-    Yaml_reader yaml_reader = Yaml_reader(config_path, config_name);
+    std::cout << "Starting visualization.\n";
+    Presenter yaml_reader = Presenter(config_path, config_name);
     Vec2** positions = new Vec2*[yaml_reader.get_N()];
     for (int i = 0; i < yaml_reader.get_N(); i++) {
         positions[i] = new Vec2[yaml_reader.get_steps()];
@@ -46,7 +47,7 @@ int draw(int argc, char *argv[], std::string& config_path, std::string& config_n
 void calculate(int argc, char *argv[], std::string& config_path, std::string& config_name) {
     std::cout << "Calculating: " << config_name << "\n";
     config_path = "cases/" + config_path;
-    Yaml_reader yaml_reader = Yaml_reader(config_path, config_name);
+    Presenter yaml_reader = Presenter(config_path, config_name);
     yaml_reader.set_directory();
     Simulation simulation = Simulation(
         yaml_reader.get_N(),
@@ -70,13 +71,13 @@ void calculate(int argc, char *argv[], std::string& config_path, std::string& co
         integrator = new Euler(simulation.get_bodies(), yaml_reader.get_N(), yaml_reader.get_timestep());
     }
 
-    std::cout << "Calculation_started.\n";
+    std::cout << "Calculations started.\n";
     auto t1 = std::chrono::high_resolution_clock::now();
     simulation.simulate(integrator, yaml_reader.get_outfiles());
     auto t2 = std::chrono::high_resolution_clock::now();
     std::chrono::duration<double, std::milli> ms_double = t2 - t1;
     std::cout << "Calculation time: " << ms_double.count() / 1000 << " sec\n";
-    std::cout << "Calculation complete. \n";
+    std::cout << "Calculations complete. \n";
     delete integrator;
     draw(argc, argv, yaml_reader.get_dir_name(), config_name);
 }
