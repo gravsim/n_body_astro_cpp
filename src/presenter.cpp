@@ -63,7 +63,7 @@ void Presenter::set_directory_bin() {
 
 void Presenter::write_positions_txt(Body* bodies) const {
     for (int i = 0; i < bodies_number; i++) {
-        *outfile << bodies[i].get_position().get_x() << " " << bodies[i].get_position().get_y() << " ";
+        *outfile << bodies[i].get_position().x() << " " << bodies[i].get_position().y() << " ";
         outfile->flush();
     }
     *outfile << "\n";
@@ -72,7 +72,7 @@ void Presenter::write_positions_txt(Body* bodies) const {
 
 void Presenter::write_positions_bin(Body* bodies) const {
     for (int i = 0; i < bodies_number; i++) {
-        double position[2] = {bodies[i].get_position().get_x(), bodies[i].get_position().get_y()};
+        double position[2] = {bodies[i].get_position().x(), bodies[i].get_position().y()};
         outfile->write(reinterpret_cast<const char*>(position), sizeof position);
     }
 }

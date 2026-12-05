@@ -1,16 +1,7 @@
 #include "vec2.hpp"
 #include <cmath>
-#define PI 3.1415926535897932
 #define PRECISION 1e-15
 
-
-// const fun() {}
-// means that the return parameter is const,
-// use if you return a reference or a pointer
-//
-// fun() const {}
-// means that the function is part of a class and
-// cant change any members of that class
 
 
 bool double_equal(double a, double b) {
@@ -29,72 +20,68 @@ int int_sign(double a) {
 }
 
 
-Vec2::Vec2() {
-    this->x = 0;
-    this->y = 0;
+Vec2::Vec2(): _x(0), _y(0) {
 }
 
 
-Vec2::Vec2(double x, double y) {
-    this->x = x;
-    this->y = y;
+Vec2::Vec2(double x, double y): _x(x), _y(y) {
 }
 
 
-double Vec2::get_x() const {
-    return x;
+double Vec2::x() const {
+    return _x;
 }
 
 
-double Vec2::get_y() const {
-    return y;
+double Vec2::y() const {
+    return _y;
 }
 
 
 double Vec2::get_norm() const {
-    return sqrt(x * x + y * y);
+    return sqrt(_x * _x + _y * _y);
 }
 
 
 double Vec2::get_norm_squared() const {
-    return x * x + y * y;
+    return _x * _x + _y * _y;
 }
 
 
 void Vec2::set_x(double x0) {
-    this->x = x0;
+    this->_x = x0;
 }
 
 
 void Vec2::set_y(double y0) {
-    this->y = y0;
+    this->_y = y0;
 }
 
 
 Vec2& Vec2::operator=(const Vec2& vec) {
-    x = vec.x;
-    y = vec.y;
+    _x = vec._x;
+    _y = vec._y;
     return *this;
 }
 
 
 Vec2 Vec2::operator+(const Vec2& vec) const {
-    return Vec2(x + vec.x, y + vec.y);
+    return Vec2(_x + vec._x, _y + vec._y);
 }
 
 
 Vec2 Vec2::operator-(const Vec2& vec) const {
-    return Vec2(x - vec.x, y - vec.y);
+    return Vec2(_x - vec._x, _y - vec._y);
 }
 
 
 Vec2 Vec2::operator-() const {
-    return Vec2(-x, -y);
+    return Vec2(-_x, -_y);
 }
 
 
 Vec2 Vec2::operator*(double coefficient) const {
-    return Vec2(x * coefficient, y * coefficient);
+    return Vec2(_x * coefficient, _y * coefficient);
 }
 
 
@@ -104,82 +91,82 @@ Vec2 operator*(double coefficient, const Vec2& vec) {
 
 
 Vec2 Vec2::operator/(double coefficient) const {
-    return Vec2(x / coefficient, y / coefficient);
+    return Vec2(_x / coefficient, _y / coefficient);
 }
 
 
 Vec2& Vec2::operator+=(const Vec2& vec) {
-    x += vec.x;
-    y += vec.y;
+    _x += vec._x;
+    _y += vec._y;
     return *this;
 }
 
 
 Vec2& Vec2::operator-=(const Vec2& vec) {
-    x -= vec.x;
-    y -= vec.y;
+    _x -= vec._x;
+    _y -= vec._y;
     return *this;
 }
 
 
 Vec2& Vec2::operator*=(double coefficient) {
-    x *= coefficient;
-    y *= coefficient;
+    _x *= coefficient;
+    _y *= coefficient;
     return *this;
 }
 
 
 Vec2& Vec2::operator/=(double coefficient) {
-    x /= coefficient;
-    y /= coefficient;
+    _x /= coefficient;
+    _y /= coefficient;
     return *this;
 }
 
 
 bool Vec2::operator==(const Vec2& vec) const {
-    return double_equal(x, vec.x) && double_equal(y, vec.y);
+    return double_equal(_x, vec._x) && double_equal(_y, vec._y);
 }
 
 
 bool Vec2::operator<=(const Vec2& vec) const {
-    if (!double_equal(x, vec.x)) {
-        return x <= vec.x;
+    if (!double_equal(_x, vec._x)) {
+        return _x <= vec._x;
     }
-    if (!double_equal(y, vec.y)) {
-        return y <= vec.y;
+    if (!double_equal(_y, vec._y)) {
+        return _y <= vec._y;
     }
     return false;
 }
 
 
 bool Vec2::operator>=(const Vec2& vec) const {
-    if (!double_equal(x, vec.x)) {
-        return x >= vec.x;
+    if (!double_equal(_x, vec._x)) {
+        return _x >= vec._x;
     }
-    if (!double_equal(y, vec.y)) {
-        return y >= vec.y;
+    if (!double_equal(_y, vec._y)) {
+        return _y >= vec._y;
     }
     return false;
 }
 
 
 bool Vec2::operator<(const Vec2& vec) const {
-    if (!double_equal(x, vec.x)) {
-        return x < vec.x;
+    if (!double_equal(_x, vec._x)) {
+        return _x < vec._x;
     }
-    if (!double_equal(y, vec.y)) {
-        return y < vec.y;
+    if (!double_equal(_y, vec._y)) {
+        return _y < vec._y;
     }
     return false;
 }
 
 
 bool Vec2::operator>(const Vec2& vec) const {
-    if (!double_equal(x, vec.x)) {
-        return x > vec.x;
+    if (!double_equal(_x, vec._x)) {
+        return _x > vec._x;
     }
-    if (!double_equal(y, vec.y)) {
-        return y > vec.y;
+    if (!double_equal(_y, vec._y)) {
+        return _y > vec._y;
     }
     return false;
 }
@@ -196,18 +183,18 @@ Vec2::operator int() const {
 
 
 std::ostream& operator<<(std::ostream& out, const Vec2& vec) {
-    out << "(" << vec.x << ", " << vec.y << ") ";
+    out << "(" << vec._x << ", " << vec._y << ") ";
     return out;
 }
 
 
 std::istream& operator>>(std::istream& in, Vec2& vec) {
-    return in >> vec.x >> vec.y;
+    return in >> vec._x >> vec._y;
 }
 
 
 Vec2 Vec2::normalized() const {
-    return Vec2(x / this->get_norm(), y / this->get_norm());
+    return Vec2(_x / this->get_norm(), _y / this->get_norm());
 }
 
 
@@ -217,12 +204,12 @@ double distance(const Vec2& a, const Vec2& b) {
 
 
 double cross2(const Vec2& a, const Vec2& b) {
-    return a.x * b.y - a.y * b.x;
+    return a._x * b._y - a._y * b._x;
 }
 
 
 double dot(const Vec2& a, const Vec2& b) {
-    return a.x * b.x + a.y * b.y;
+    return a._x * b._x + a._y * b._y;
 }
 
 

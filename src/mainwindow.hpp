@@ -17,6 +17,17 @@ private:
     double sceneSize;
     int draw_every;
     Vec2 scene_center;
+
+    const double FOV;
+    double xRot;
+    double yRot;
+    double zRot;
+    double zoom;
+    QPoint mousePos;
+
+    void mousePressEvent(QMouseEvent* mouse) override;
+    void mouseMoveEvent(QMouseEvent* mouse) override;
+    void wheelEvent(QWheelEvent* wheel) override;
 protected:
     void initializeGL() override;
     void resizeGL(int w, int h) override;

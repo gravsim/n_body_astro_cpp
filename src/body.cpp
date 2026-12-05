@@ -1,33 +1,15 @@
 
 #include "body.hpp"
-#include "vec2.hpp"
-#include <fstream>
 
 
-Body::Body() {
-    mass = 0;
-    force_parameter = 0;
-    position = Vec2();
-    velocity = Vec2();
-}
+Body::Body(): mass(0), force_parameter(0), position(Vec2()), velocity(Vec2()) {}
 
 
-Body::Body(double G, double mass, const Vec2& position, const Vec2& velocity) {
-    this->mass = mass;
-    this->force_parameter = G * mass;
-    this->position = position;
-    this->velocity = velocity;
-}
-
-
-void Body::set_mass(double new_mass) {
-    mass = new_mass;
-}
-
-
-void Body::set_force_parameter(double new_force_parameter) {
-    this->force_parameter = new_force_parameter;
-}
+Body::Body(double G, double mass, const Vec2& position, const Vec2& velocity):
+    mass(mass),
+    force_parameter(G * mass),
+    position(position),
+    velocity(velocity) {}
 
 
 void Body::set_position(const Vec2& new_position) {
@@ -48,7 +30,6 @@ double Body::get_mass() const {
 double Body::get_force_parameter() const {
     return force_parameter;
 }
-
 
 
 Vec2 Body::get_position() const {

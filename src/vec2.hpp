@@ -4,13 +4,13 @@
 class Vec2
 {
 private:
-    double x;
-    double y;
+    double _x;
+    double _y;
 public:
     Vec2();
     Vec2(double x, double y);
-    double get_x() const;
-    double get_y() const;
+    double x() const;
+    double y() const;
     double get_norm() const;
     double get_norm_squared() const;
     void set_x(double x0);
