@@ -33,7 +33,7 @@ qt_add_executable(n_body_astro_cpp
         src/simulation.cpp
         src/methods.hpp
         src/methods.cpp
-        src/yaml_reader.cpp
+        src/presenter.cpp
 )
 
 target_link_libraries(n_body_astro_cpp PRIVATE

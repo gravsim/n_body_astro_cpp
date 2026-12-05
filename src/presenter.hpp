@@ -1,6 +1,5 @@
 #pragma once
 #include "body.hpp"
-#include "simulation.hpp"
 #include "yaml-cpp/yaml.h"
 
 
@@ -9,7 +8,7 @@ private:
     std::string config_path;
     std::string config_name;
     std::string dir_name;
-    int N;
+    int bodies_number;
     double G;
     double end_time;
     double write_period;
@@ -18,14 +17,13 @@ private:
     int draw_every;
     std::string integrator;
     YAML::Node bodies_config;
-    std::ofstream* outfiles;
+    std::ofstream* outfile;
 
 public:
     explicit Presenter(std::string& config_path, std::string& config_name);
     ~Presenter();
     void set_directory();
-    void set_bodies(Simulation& simulation);
-    int get_N() const {return N;}
+    int get_bodies_number() const {return bodies_number;}
     double get_G() const {return G;}
     double get_end_time() const {return end_time;}
     double get_write_period() const {return write_period;}
@@ -33,6 +31,8 @@ public:
     int get_steps() const {return write_steps;}
     int get_draw_every() const {return draw_every;}
     std::string get_integrator() const {return integrator;}
-    std::ofstream* get_outfiles() const {return outfiles;}
+    std::ofstream* get_outfiles() const {return outfile;}
     std::string& get_dir_name() {return dir_name;}
+    YAML::Node get_bodies_config() {return bodies_config;}
+    void write_positions(Body* bodies) const;
 };

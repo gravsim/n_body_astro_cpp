@@ -92,9 +92,3 @@ std::ostream& operator<<(std::ostream& out, const Body& body) {
     out << "Mass: " << body.mass << " Position: " << body.position << "Velocity: " << body.velocity;
     return out;
 }
-
-
-void Body::write_position(std::ofstream& outfile) {
-    outfile << position.get_x() << " " << position.get_y() << "\n";
-    outfile.flush();
-}

@@ -1,22 +1,25 @@
 #pragma once
 #include "body.hpp"
 #include "methods.hpp"
+#include "presenter.hpp"
+
 
 class Simulation {
 private:
-    int N;
-    double G;
-    double end_time;
-    double write_period;
+    const int bodies_number;
+    const double G;
+    const double end_time;
+    const double write_period;
     double timestep;
-    int steps;
-    int write_steps;
+    const int steps;
+    const int write_steps;
     Body* bodies;
 public:
-    Simulation(int N, double G, double end_time, double write_period, double timestep);
+    Simulation(Presenter* presenter, int bodies_number, double G, double end_time, double write_period, double timestep);
     ~Simulation();
     Body* get_bodies();
+    void set_bodies(Presenter* presenter);
     void set_body(int body_index, const Body& body);
-    void simulate(Integrator* integrator, std::ofstream* outfiles);
+    void simulate(Integrator* integrator, Presenter& presenter);
     void print_bodies();
 };
