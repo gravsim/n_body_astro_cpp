@@ -4,10 +4,11 @@ case_settings:
 
   gravitational_constant: 6.67e-11
   enable_3d: false
-  end_time: 20_000_000
+  end_time: 20000000
   write_period: 100
   custom_time_step: 0.2
   draw_every: 20
+  bodies_number: 3
 
   calculate_barycenter: False
   barycenter_reference_frame: False

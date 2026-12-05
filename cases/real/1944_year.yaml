@@ -12,6 +12,7 @@ case_settings:
   use_gravity_parameters: true
   location: 500@0
   config_name: 1944_year
+  bodies_number: 11
 
   calculate_barycenter: True
   barycenter_reference_frame: True

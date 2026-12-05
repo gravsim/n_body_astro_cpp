@@ -11,26 +11,17 @@
 #include <fstream>
 #include <filesystem>
 
+
 int draw(int argc, char *argv[], std::string& config_path, std::string& config_name) {
     std::cout << "Starting visualization.\n";
     Presenter presenter = Presenter(config_path, config_name);
     Vec2** positions = new Vec2*[presenter.get_bodies_number()];
     for (int i = 0; i < presenter.get_bodies_number(); i++) {
-        positions[i] = new Vec2[presenter.get_steps()];
+        positions[i] = new Vec2[presenter.get_write_steps()];
     }
-    std::string str;
-    double x;
-    double y;
-    std::ifstream file(config_path + "/body_positions.txt");
-    for (int i = 0; i < presenter.get_steps(); i++) {
-        for (int body_index = 0; body_index < presenter.get_bodies_number(); body_index++) {
-            file >> x >> y;
-            positions[body_index][i].set_x(x);
-            positions[body_index][i].set_y(y);
-        }
-    }
+    presenter.read_positions_bin(positions);
     QApplication a(argc, argv);
-    MainScene scene = MainScene(presenter.get_bodies_number(), presenter.get_steps(), presenter.get_draw_every(), positions);
+    MainScene scene = MainScene(presenter.get_bodies_number(), presenter.get_write_steps(), presenter.get_draw_every(), positions);
     scene.resize(1280, 720);
     scene.show();
 
@@ -43,23 +34,14 @@ int draw(int argc, char *argv[], std::string& config_path, std::string& config_n
 }
 
 
-
 void calculate(int argc, char *argv[], std::string& config_path, std::string& config_name) {
     std::cout << "Calculating: " << config_name << "\n";
     config_path = "cases/" + config_path;
     Presenter presenter = Presenter(config_path, config_name);
-    presenter.set_directory();
-    Simulation simulation = Simulation(&presenter,
-        presenter.get_bodies_number(),
-        presenter.get_G(),
-        presenter.get_end_time(),
-        presenter.get_write_period(),
-        presenter.get_timestep()
-        );
+    presenter.set_directory_bin();
+    Simulation simulation = Simulation(&presenter);
     Integrator* integrator;
-    if (presenter.get_integrator() == "euler") {
-        integrator = new Euler(simulation.get_bodies(), presenter.get_bodies_number(), presenter.get_timestep());
-    } else if (presenter.get_integrator() == "implicit_euler") {
+    if (presenter.get_integrator() == "implicit_euler") {
         integrator = new Implicit_Euler(simulation.get_bodies(), presenter.get_bodies_number(), presenter.get_timestep());
     } else if (presenter.get_integrator() == "rk2") {
         integrator = new RK2(simulation.get_bodies(), presenter.get_bodies_number(), presenter.get_timestep());

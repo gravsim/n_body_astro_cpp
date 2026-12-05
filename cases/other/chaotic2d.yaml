@@ -3,11 +3,12 @@ case_settings:
     acceleration_model: 'einsum' # 'einsum' | 'numexpr' | 'cycles'
 
     gravitational_constant: 6.67e-11
-    end_time: 500_000
+    end_time: 500000
     write_period: 10
     enable_3d: False
     custom_time_step: 1
     draw_every: 10
+    bodies_number: 3
 
     calculate_barycenter: false
     barycenter_reference_frame: false

@@ -8,6 +8,7 @@ case_settings:
     enable_3d: False
     custom_time_step: 0.001
     draw_every: 1
+    bodies_number: 2
 
     calculate_barycenter: True
     barycenter_reference_frame: True

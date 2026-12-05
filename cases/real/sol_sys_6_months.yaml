@@ -8,11 +8,12 @@ case_settings:
   write_period: 1000
   custom_time_step: 100
   draw_every: 10
+  bodies_number: 12
+
   start_date: 2024-05-18 20:00
   use_gravity_parameters: true
   location: 500@0
   config_name: c_2023_a3_sky
-  bodies_number: 12
 
   calculate_barycenter: False
   barycenter_reference_frame: False

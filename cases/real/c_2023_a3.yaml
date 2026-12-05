@@ -8,6 +8,8 @@ case_settings:
   write_period: 10000
   custom_time_step: 1
   draw_every: 20
+  bodies_number: 12
+
   start_date: 2022-01-01 00:00
   use_gravity_parameters: true
   location: 500@0

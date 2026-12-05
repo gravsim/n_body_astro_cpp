@@ -4,10 +4,12 @@ case_settings:
 
   gravitational_constant: 6.6743e-11
   enable_3d: true
-  end_time: 10_000_000
+  end_time: 10000000
   write_period: 5000
   custom_time_step: 20
   draw_every: 1
+  bodies_number: 2
+
   start_date: 2020-01-01 00:00
   use_gravity_parameters: true
   location: 500

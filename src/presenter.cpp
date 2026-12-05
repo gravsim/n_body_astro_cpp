@@ -41,7 +41,7 @@ Presenter::~Presenter() {
 }
 
 
-void Presenter::set_directory() {
+void Presenter::set_directory_txt() {
     std::filesystem::create_directory(dir_name);
     std::filesystem::copy_file(config_path + "/" + config_name + ".yaml", dir_name + "/" + config_name + ".yaml", std::filesystem::copy_options::overwrite_existing);
     outfile = new std::ofstream;
@@ -51,10 +51,55 @@ void Presenter::set_directory() {
 }
 
 
-void Presenter::write_positions(Body* bodies) const {
+void Presenter::set_directory_bin() {
+    std::filesystem::create_directory(dir_name);
+    std::filesystem::copy_file(config_path + "/" + config_name + ".yaml", dir_name + "/" + config_name + ".yaml", std::filesystem::copy_options::overwrite_existing);
+
+    outfile = new std::ofstream;
+    std::string output_name = dir_name + "/body_positions.bin";
+    outfile->open(output_name, std::ios_base::out | std::ios::binary);
+}
+
+
+void Presenter::write_positions_txt(Body* bodies) const {
     for (int i = 0; i < bodies_number; i++) {
         *outfile << bodies[i].get_position().get_x() << " " << bodies[i].get_position().get_y() << " ";
         outfile->flush();
     }
     *outfile << "\n";
+}
+
+
+void Presenter::write_positions_bin(Body* bodies) const {
+    for (int i = 0; i < bodies_number; i++) {
+        double position[2] = {bodies[i].get_position().get_x(), bodies[i].get_position().get_y()};
+        outfile->write(reinterpret_cast<const char*>(position), sizeof position);
+    }
+}
+
+
+void Presenter::read_positions_bin(Vec2** positions) const {
+    std::ifstream file(config_path + "/body_positions.bin", std::ios::binary);
+    for (int i = 0; i < write_steps; i++) {
+        for (int body_index = 0; body_index < bodies_number; body_index++) {
+            double position[2];
+            file.read(reinterpret_cast<char*>(position), sizeof position);
+            positions[body_index][i].set_x(position[0]);
+            positions[body_index][i].set_y(position[1]);
+        }
+    }
+}
+
+
+void Presenter::read_positions_txt(Vec2** positions) const {
+    double x;
+    double y;
+    std::ifstream file(config_path + "/body_positions.txt");
+    for (int i = 0; i < write_steps; i++) {
+        for (int body_index = 0; body_index < bodies_number; body_index++) {
+            file >> x >> y;
+            positions[body_index][i].set_x(x);
+            positions[body_index][i].set_y(y);
+        }
+    }
 }

@@ -8,6 +8,7 @@ case_settings:
   write_period: 5000
   custom_time_step: 1
   draw_every: 1
+  bodies_number: 3
 
   calculate_barycenter: False
   barycenter_reference_frame: False

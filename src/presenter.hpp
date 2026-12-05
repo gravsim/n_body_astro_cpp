@@ -22,17 +22,25 @@ private:
 public:
     explicit Presenter(std::string& config_path, std::string& config_name);
     ~Presenter();
-    void set_directory();
+    void set_directory_bin();
+    void set_directory_txt();
+
+    void write_positions_bin(Body* bodies) const;
+    void write_positions_txt(Body* bodies) const;
+
+    void read_positions_bin(Vec2** positions) const;
+    void read_positions_txt(Vec2** positions) const;
+
     int get_bodies_number() const {return bodies_number;}
     double get_G() const {return G;}
     double get_end_time() const {return end_time;}
     double get_write_period() const {return write_period;}
     double get_timestep() const {return timestep;}
-    int get_steps() const {return write_steps;}
+    int get_write_steps() const {return write_steps;}
     int get_draw_every() const {return draw_every;}
     std::string get_integrator() const {return integrator;}
     std::ofstream* get_outfiles() const {return outfile;}
     std::string& get_dir_name() {return dir_name;}
     YAML::Node get_bodies_config() {return bodies_config;}
-    void write_positions(Body* bodies) const;
+
 };

@@ -15,11 +15,11 @@ private:
     const int write_steps;
     Body* bodies;
 public:
-    Simulation(Presenter* presenter, int bodies_number, double G, double end_time, double write_period, double timestep);
+    Simulation(Presenter* presenter);
     ~Simulation();
-    Body* get_bodies();
-    void set_bodies(Presenter* presenter);
-    void set_body(int body_index, const Body& body);
-    void simulate(Integrator* integrator, Presenter& presenter);
-    void print_bodies();
+    Body* get_bodies() const;
+    void set_bodies(Presenter* presenter) const;
+    void set_body(int body_index, const Body& body) const;
+    void simulate(Integrator* integrator, Presenter& presenter) const;
+    void print_bodies() const;
 };
