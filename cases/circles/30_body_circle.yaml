@@ -1,10 +1,10 @@
 case_settings:
-  integrator: 'euler' # 'euler' | 'body' | 'zero_gravity' | 'billiard'
+  integrator: 'verlet' # 'euler' | 'body' | 'zero_gravity' | 'billiard'
   acceleration_model: 'einsum' # 'einsum' | 'numexpr' | 'cycles'
 
   gravitational_constant: 6.67e-11
   enable_3d: false
-  end_time: 50000000
+  end_time: 20000000
   write_period: 10000
   custom_time_step: 5
   draw_every: 1

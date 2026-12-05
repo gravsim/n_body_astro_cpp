@@ -88,6 +88,7 @@ void Presenter::read_positions_bin(Vec2** positions) const {
             positions[body_index][i].set_y(position[1]);
         }
     }
+    file.close();
 }
 
 
@@ -102,4 +103,5 @@ void Presenter::read_positions_txt(Vec2** positions) const {
             positions[body_index][i].set_y(y);
         }
     }
+    file.close();
 }

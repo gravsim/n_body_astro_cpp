@@ -15,7 +15,7 @@ private:
     const int write_steps;
     Body* bodies;
 public:
-    Simulation(Presenter* presenter);
+    explicit Simulation(Presenter* presenter);
     ~Simulation();
     Body* get_bodies() const;
     void set_bodies(Presenter* presenter) const;

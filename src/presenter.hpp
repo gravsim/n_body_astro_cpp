@@ -42,5 +42,4 @@ public:
     std::ofstream* get_outfiles() const {return outfile;}
     std::string& get_dir_name() {return dir_name;}
     YAML::Node get_bodies_config() {return bodies_config;}
-
 };

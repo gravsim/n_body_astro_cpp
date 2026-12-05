@@ -11,7 +11,7 @@ MainScene::MainScene(int new_bodies_number, int new_steps, int draw_every, Vec2*
     setTitle("N-body-astro-cpp");
     connect(&timer, SIGNAL(timeout()), this, SLOT(change_position()));
     double fps = 60;
-    timer.start(1000 / fps);
+    timer.start(1000.0f / fps);
     positions = new_positions;
     step = 0;
     bodies_number = new_bodies_number;
@@ -58,9 +58,10 @@ void MainScene::paintGL() {
             glVertex3f(radius * std::cos(a), radius * std::sin(a), 1);
         }
         glEnd();
+        glEnableClientState(GL_VERTEX_ARRAY);
         glLoadIdentity();
         glBegin(GL_LINE_STRIP);
-        for (int i = 0; i <= step; i++) {
+        for (int i = 0; i < step; i++) {
             glVertex3f(positions[body_index][i].get_x(), positions[body_index][i].get_y(), 0);
         }
         glEnd();
