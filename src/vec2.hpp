@@ -1,45 +1,47 @@
 #pragma once
 #include <iostream>
+#include "vec.hpp"
 
-class Vec2
+template<>
+class Vec<2>
 {
 private:
     double _x;
     double _y;
 public:
-    Vec2();
-    Vec2(double x, double y);
+    Vec();
+    Vec(double x, double y);
     double x() const;
     double y() const;
     double get_norm() const;
     double get_norm_squared() const;
     void set_x(double x0);
     void set_y(double y0);
-    Vec2 normalized() const;
+    Vec normalized() const;
 
-    Vec2& operator=(const Vec2& vec);
-    Vec2 operator+(const Vec2& vec) const;
-    Vec2 operator-(const Vec2& vec) const;
-    Vec2 operator-() const;
-    Vec2 operator*(double coefficient) const;
-    Vec2 operator/(double coefficient) const;
+    Vec& operator=(const Vec& vec);
+    Vec operator+(const Vec& vec) const;
+    Vec operator-(const Vec& vec) const;
+    Vec operator-() const;
+    Vec operator*(double coefficient) const;
+    Vec operator/(double coefficient) const;
 
-    Vec2& operator+=(const Vec2& vec);
-    Vec2& operator-=(const Vec2& vec);
-    Vec2& operator*=(double coefficient);
-    Vec2& operator/=(double coefficient);
-    bool operator==(const Vec2& vec) const;
-    bool operator<=(const Vec2& vec) const;
-    bool operator>=(const Vec2& vec) const;
-    bool operator<(const Vec2& vec) const;
-    bool operator>(const Vec2& vec) const;
-    friend std::ostream& operator<<(std::ostream& out, const Vec2& vec);
-    friend std::istream& operator>>(std::istream& in, Vec2& vec);
+    Vec& operator+=(const Vec& vec);
+    Vec& operator-=(const Vec& vec);
+    Vec& operator*=(double coefficient);
+    Vec& operator/=(double coefficient);
+    bool operator==(const Vec& vec) const;
+    bool operator<=(const Vec& vec) const;
+    bool operator>=(const Vec& vec) const;
+    bool operator<(const Vec& vec) const;
+    bool operator>(const Vec& vec) const;
+    friend std::ostream& operator<<(std::ostream& out, const Vec& vec);
+    friend std::istream& operator>>(std::istream& in, Vec& vec);
 
-    friend double cross2(const Vec2& a, const Vec2& b);
-    friend double dot(const Vec2& a, const Vec2& b);
+    friend double cross2(const Vec& a, const Vec& b);
+    friend double dot(const Vec& a, const Vec& b);
     explicit operator double() const;
     explicit operator int() const;
 };
 
-Vec2 operator*(double coefficient, const Vec2& vec);
+Vec operator*(double coefficient, const Vec& vec);

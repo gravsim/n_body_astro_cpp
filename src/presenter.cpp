@@ -15,6 +15,7 @@ Presenter::Presenter(std::string& config_path, std::string& config_name) {
     this->bodies_config = config["bodies"];
     this->bodies_number = case_settings["bodies_number"].as<int>();
     this->G = case_settings["gravitational_constant"].as<double>();
+    this->enable_3d = case_settings["enable_3d"].as<bool>();
     this->end_time = case_settings["end_time"].as<double>();
     this->write_period = case_settings["write_period"].as<double>();
     this->timestep = case_settings["custom_time_step"].as<double>();

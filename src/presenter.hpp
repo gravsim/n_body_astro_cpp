@@ -10,6 +10,7 @@ private:
     std::string dir_name;
     int bodies_number;
     double G;
+    bool enable_3d;
     double end_time;
     double write_period;
     double timestep;
