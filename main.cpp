@@ -2,7 +2,8 @@
 #include <chrono>
 #include "src/presenter.hpp"
 #include "src/simulation.hpp"
-#include "src/mainwindow.hpp"
+#include "src/mainscene2d.hpp"
+#include "src/mainscene3d.hpp"
 
 #include <QApplication>
 #include <fstream>
@@ -14,18 +15,27 @@ int draw(int argc, char *argv[], std::string& config_path, std::string& config_n
     Presenter_draw presenter = Presenter_draw(config_path, config_name);
     presenter.read_positions_bin();
     QApplication a(argc, argv);
-    MainScene scene = MainScene(
-        presenter.get_dim(),
-        presenter.get_bodies_number(),
-        presenter.get_write_steps(),
-        presenter.get_draw_every(),
-        presenter.get_positions()
-        );
-    scene.resize(1280, 720);
-    scene.show();
-
+    MainScene2d* scene;
+    if (presenter.get_dim() == 2) {
+        scene = new MainScene2d(
+            presenter.get_dim(),
+            presenter.get_bodies_number(),
+            presenter.get_write_steps(),
+            presenter.get_draw_every(),
+            presenter.get_positions()
+            );
+    } else {
+        scene = new MainScene3d(
+            presenter.get_dim(),
+            presenter.get_bodies_number(),
+            presenter.get_write_steps(),
+            presenter.get_draw_every(),
+            presenter.get_positions()
+            );
+    }
+    scene->resize(1280, 720);
+    scene->show();
     int result = QApplication::exec();
-
     return result;
 }
 

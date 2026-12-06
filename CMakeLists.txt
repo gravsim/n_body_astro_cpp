@@ -26,8 +26,10 @@ FetchContent_MakeAvailable(yaml-cpp)
 
 qt_add_executable(n_body_astro_cpp
         main.cpp
-        src/mainwindow.cpp
-        src/mainwindow.hpp
+        src/mainscene2d.cpp
+        src/mainscene2d.hpp
+        src/mainscene3d.cpp
+        src/mainscene3d.hpp
         src/body.cpp
         src/vec3.cpp
         src/simulation.cpp

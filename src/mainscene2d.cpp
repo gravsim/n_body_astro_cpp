@@ -3,17 +3,17 @@
 #include <QMouseEvent>
 #include "cmath"
 
-GLfloat colors[10][3] = {{1, 0, 0}, {0, 1, 0}, {0.1, 0.4, 1}, {1, 1, 0}};
-
 
 MainScene2d::MainScene2d(int dim, int new_bodies_number, int new_steps, int draw_every, Vec3** new_positions):
     dim(dim),
     bodies_number(new_bodies_number),
     steps(new_steps),
     draw_every(draw_every),
-    positions(new_positions),
-    FOV(70)
+    positions(new_positions)
 {
+    // for (int i = 0; i < steps; i++) {
+    //     std::cout << positions[0][i] << "\n";
+    // }
     QSurfaceFormat fmt = format();
     fmt.setSamples(16);
     setFormat(fmt);
@@ -25,9 +25,6 @@ MainScene2d::MainScene2d(int dim, int new_bodies_number, int new_steps, int draw
     scene_center = get_scene_center();
     sceneSize = get_scene_size();
 
-    xRot = 0;
-    yRot = 0;
-    zRot = 0;
     zoom = 1;
 
     xPos = 0;
@@ -49,31 +46,24 @@ void MainScene2d::resizeGL(int w, int h) {
     glLoadIdentity();
     double near = sceneSize * 0.01;
     double far = sceneSize * 10;
-    double size = near * tan(FOV / 180 * M_PI / 2);
-    if (dim == 3) {
-        glFrustum(-aspect * size, aspect * size,  -size, size, near, far);
-    } else {
-        glOrtho(-aspect * sceneSize, aspect * sceneSize,  -sceneSize, sceneSize, near, far);
-    }
+    glOrtho(-aspect * sceneSize, aspect * sceneSize,  -sceneSize, sceneSize, near, far);
+
     glViewport(0, 0, w, h);
     glMatrixMode(GL_MODELVIEW);
 }
 
 
 void MainScene2d::paintGL() {
+    GLfloat colors[10][3] = {{1, 0, 0}, {0, 1, 0}, {0.1, 0.4, 1}, {1, 1, 0}};
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
-    int ball_sides = 50;
     double radius = 0.03 * sceneSize;
     double linewidth = 4.0;
     glLineWidth(linewidth);
     glPointSize(linewidth);
     glLoadIdentity();
-    double distance = sceneSize / tan(FOV / 180 * M_PI / 2);
+    double distance = sceneSize;
     glTranslated(xPos, yPos, -distance * zoom);
-    if (dim == 3) {
-        glRotated(xRot, 1, 0, 0);
-        glRotated(yRot, 0, 1, 0);
-    }
+
     glTranslated(-scene_center.x(), -scene_center.y(), -scene_center.z());
     for (int body_index = 0; body_index < bodies_number; body_index++) {
         if (bodies_number <= 4) {
@@ -81,11 +71,7 @@ void MainScene2d::paintGL() {
         } else {
             glColor3f(0.5, 0.5, 0.5);
         }
-        if (dim == 2) {
-            drawCircle(body_index, radius, ball_sides);
-        } else {
-            drawSphere(body_index, radius, ball_sides, ball_sides);
-        }
+        drawBall(body_index, radius);
         drawLine(body_index);
     }
 }
@@ -105,7 +91,8 @@ void MainScene2d::drawLine(int body_index) {
 }
 
 
-void MainScene2d::drawCircle(int body_index, double r, int circle_sides) {
+void MainScene2d::drawBall(int body_index, double r) {
+    int circle_sides = 50;
     glPushMatrix();
     glTranslated(positions[body_index][step].x(), positions[body_index][step].y(), positions[body_index][step].z());
     glBegin(GL_TRIANGLE_FAN);
@@ -114,27 +101,6 @@ void MainScene2d::drawCircle(int body_index, double r, int circle_sides) {
         glVertex3f(r * std::cos(a), r * std::sin(a), 0);
     }
     glEnd();
-    glPopMatrix();
-}
-
-
-void MainScene2d::drawSphere(int body_index, double r, int latitudes, int longitudes) {
-    glPushMatrix();
-    glTranslated(positions[body_index][step].x(), positions[body_index][step].y(), positions[body_index][step].z());
-    int i, j;
-    for(i = 0; i <= latitudes; i++) {
-        double lat0 = M_PI * (-0.5 + static_cast<double>(i - 1) / latitudes);
-        double lat1 = M_PI * (-0.5 + static_cast<double>(i) / latitudes);
-        glBegin(GL_QUAD_STRIP);
-        for(j = 0; j <= longitudes; j++) {
-            double lng = 2 * M_PI * static_cast<double>(j - 1) / longitudes;
-            glNormal3d(r * cos(lng) * cos(lat0), r * sin(lng) * cos(lat0), r * sin(lat0));
-            glVertex3d(r * cos(lng) * cos(lat0), r * sin(lng) * cos(lat0), r * sin(lat0));
-            glNormal3d(r * cos(lng) * cos(lat1), r * sin(lng) * cos(lat1), r * sin(lat1));
-            glVertex3d(r * cos(lng) * cos(lat1), r * sin(lng) * cos(lat1), r * sin(lat1));
-        }
-        glEnd();
-    }
     glPopMatrix();
 }
 
@@ -176,15 +142,11 @@ double MainScene2d::get_scene_size() {
         for (int body_index = 0; body_index < bodies_number; body_index++) {
             double x_len = fabs(positions[body_index][i].x() - scene_center.x());
             double y_len = fabs(positions[body_index][i].y() - scene_center.y());
-            double z_len = fabs(positions[body_index][i].z() - scene_center.z());
             if (x_len > scene_size) {
                 scene_size = x_len;
             }
             if (y_len > scene_size) {
                 scene_size = y_len;
-            }
-            if (z_len > scene_size) {
-                scene_size = z_len;
             }
         }
     }
@@ -198,9 +160,6 @@ Vec3 MainScene2d::get_scene_center() {
 
     double y_min = std::numeric_limits<double>::max();
     double y_max = std::numeric_limits<double>::lowest();
-
-    double z_min = std::numeric_limits<double>::max();
-    double z_max = std::numeric_limits<double>::lowest();
     for (int i = 0; i < steps; i++) {
         for (int body_index = 0; body_index < bodies_number; body_index++) {
             if (positions[body_index][i].x() < x_min) {
@@ -215,15 +174,9 @@ Vec3 MainScene2d::get_scene_center() {
             if (positions[body_index][i].y() > y_max) {
                 y_max = positions[body_index][i].y();
             }
-            if (positions[body_index][i].z() < z_min) {
-                z_min = positions[body_index][i].z();
-            }
-            if (positions[body_index][i].z() > z_max) {
-                z_max = positions[body_index][i].z();
-            }
         }
     }
-    return Vec3((x_min + x_max) / 2, (y_min + y_max) / 2, (z_min + z_max) / 2);
+    return Vec3((x_min + x_max) / 2, (y_min + y_max) / 2, 0);
 }
 
 
@@ -234,14 +187,16 @@ void MainScene2d::mousePressEvent(QMouseEvent* mouse) {
 
 void MainScene2d::mouseMoveEvent(QMouseEvent* mouse) {
     double moveCoeff = 0.01;
-    xRot = moveCoeff * 180 / M_PI * (mouse->position().y() - mousePos.y());
-    yRot = moveCoeff * 180 / M_PI * (mouse->position().x() - mousePos.x());
+    xPos = moveCoeff * 180 / M_PI * (mouse->position().y() - mousePos.y());
+    yPos = moveCoeff * 180 / M_PI * (mouse->position().x() - mousePos.x());
     update();
 }
+
 
 void MainScene2d::wheelEvent(QWheelEvent *wheel) {
     zoom *= pow(0.9, wheel->angleDelta().y() * 0.01);
 }
+
 
 void MainScene2d::keyPressEvent(QKeyEvent* key) {
     if (key->key() == Qt::Key_1) {

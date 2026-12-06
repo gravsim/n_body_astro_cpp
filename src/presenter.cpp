@@ -95,6 +95,7 @@ void Presenter_compute::write_positions_bin(Body* bodies) const {
             outfile->write(reinterpret_cast<const char*>(position), sizeof position);
         }
     }
+    outfile->flush();
 }
 
 

@@ -1,5 +1,5 @@
-#ifndef MAINSCENE_H
-#define MAINSCENE_H
+#ifndef MAINSCENE2D_H
+#define MAINSCENE2D_H
 
 #include "vec3.hpp"
 #include <QOpenGLWindow>
@@ -9,6 +9,11 @@
 class MainScene2d: public QOpenGLWindow  {
     Q_OBJECT
 private:
+    void mousePressEvent(QMouseEvent* mouse) override;
+    void mouseMoveEvent(QMouseEvent* mouse) override;
+    void wheelEvent(QWheelEvent* wheel) override;
+    void keyPressEvent(QKeyEvent* key) override;
+protected:
     int dim;
     int step;
     QTimer timer;
@@ -19,10 +24,6 @@ private:
     int draw_every;
     Vec3 scene_center;
 
-    const double FOV;
-    double xRot;
-    double yRot;
-    double zRot;
     double zoom;
 
     double xPos;
@@ -30,23 +31,23 @@ private:
     bool play;
     QPoint mousePos;
 
-    void mousePressEvent(QMouseEvent* mouse) override;
-    void mouseMoveEvent(QMouseEvent* mouse) override;
-    void wheelEvent(QWheelEvent* wheel) override;
-    void keyPressEvent(QKeyEvent* key) override;
-protected:
     void initializeGL() override;
     void resizeGL(int w, int h) override;
     void paintGL() override;
-    double get_scene_size();
-    Vec3 get_scene_center();
+    virtual double get_scene_size();
+    virtual Vec3 get_scene_center();
 public:
     MainScene2d(int dim, int new_bodies_number, int new_steps, int draw_every, Vec3** new_positions);
-    void drawLine(int body_index);
-    void drawCircle(int body_index, double r, int circle_sides);
-    void drawSphere(int body_index, double r, int latitudes, int longitudes);
+    virtual void drawLine(int body_index);
+    virtual void drawBall(int body_index, double r);
 public slots:
     void change_step();
 };
+
+
+double abs_max(double a, double b);
+double max(double a, double b);
+double min(double a, double b);
+
 
 #endif

@@ -1,68 +1,46 @@
-#include "mainscene2d.hpp"
+#include "mainscene3d.hpp"
 #include <QSurfaceFormat>
 #include <QMouseEvent>
 #include "cmath"
 
-GLfloat colors[10][3] = {{1, 0, 0}, {0, 1, 0}, {0.1, 0.4, 1}, {1, 1, 0}};
 
-
-MainScene2d::MainScene2d(int dim, int new_bodies_number, int new_steps, int draw_every, Vec3** new_positions):
-    dim(dim),
-    bodies_number(new_bodies_number),
-    steps(new_steps),
-    draw_every(draw_every),
-    positions(new_positions),
+MainScene3d::MainScene3d(int dim, int new_bodies_number, int new_steps, int draw_every, Vec3** new_positions):
+MainScene2d(dim, new_bodies_number, new_steps, draw_every, new_positions),
     FOV(70)
 {
-    QSurfaceFormat fmt = format();
-    fmt.setSamples(16);
-    setFormat(fmt);
-    setTitle("N-body-astro-cpp");
-    connect(&timer, SIGNAL(timeout()), this, SLOT(change_step()));
-    double fps = 60;
-    timer.start(1000.0f / fps);
-    step = 0;
     scene_center = get_scene_center();
     sceneSize = get_scene_size();
 
     xRot = 0;
     yRot = 0;
     zRot = 0;
-    zoom = 1;
-
-    xPos = 0;
-    yPos = 0;
-    play = true;
 }
 
 
-void MainScene2d::initializeGL() {
+void MainScene3d::initializeGL() {
     glClearColor(0.0, 0.0, 0.0, 1.0);
     glEnable(GL_POINT_SMOOTH);
     glEnable(GL_DEPTH_TEST);
+    glDepthFunc(GL_LEQUAL);
 }
 
 
-void MainScene2d::resizeGL(int w, int h) {
+void MainScene3d::resizeGL(int w, int h) {
     double aspect = double(w) / h;
     glMatrixMode(GL_PROJECTION);
     glLoadIdentity();
     double near = sceneSize * 0.01;
     double far = sceneSize * 10;
     double size = near * tan(FOV / 180 * M_PI / 2);
-    if (dim == 3) {
-        glFrustum(-aspect * size, aspect * size,  -size, size, near, far);
-    } else {
-        glOrtho(-aspect * sceneSize, aspect * sceneSize,  -sceneSize, sceneSize, near, far);
-    }
+    glFrustum(-aspect * size, aspect * size,  -size, size, near, far);
     glViewport(0, 0, w, h);
     glMatrixMode(GL_MODELVIEW);
 }
 
 
-void MainScene2d::paintGL() {
+void MainScene3d::paintGL() {
+    GLfloat colors[10][3] = {{1, 0, 0}, {0, 1, 0}, {0.1, 0.4, 1}, {1, 1, 0}};
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
-    int ball_sides = 50;
     double radius = 0.03 * sceneSize;
     double linewidth = 4.0;
     glLineWidth(linewidth);
@@ -70,10 +48,10 @@ void MainScene2d::paintGL() {
     glLoadIdentity();
     double distance = sceneSize / tan(FOV / 180 * M_PI / 2);
     glTranslated(xPos, yPos, -distance * zoom);
-    if (dim == 3) {
-        glRotated(xRot, 1, 0, 0);
-        glRotated(yRot, 0, 1, 0);
-    }
+
+    glRotated(xRot, 1, 0, 0);
+    glRotated(yRot, 0, 1, 0);
+
     glTranslated(-scene_center.x(), -scene_center.y(), -scene_center.z());
     for (int body_index = 0; body_index < bodies_number; body_index++) {
         if (bodies_number <= 4) {
@@ -81,17 +59,13 @@ void MainScene2d::paintGL() {
         } else {
             glColor3f(0.5, 0.5, 0.5);
         }
-        if (dim == 2) {
-            drawCircle(body_index, radius, ball_sides);
-        } else {
-            drawSphere(body_index, radius, ball_sides, ball_sides);
-        }
+        drawBall(body_index, radius);
         drawLine(body_index);
     }
 }
 
 
-void MainScene2d::drawLine(int body_index) {
+void MainScene3d::drawLine(int body_index) {
     glBegin(GL_LINE_STRIP);
     for (int i = 0; i < step; i++) {
         glVertex3d(positions[body_index][i].x(), positions[body_index][i].y(), positions[body_index][i].z());
@@ -105,20 +79,9 @@ void MainScene2d::drawLine(int body_index) {
 }
 
 
-void MainScene2d::drawCircle(int body_index, double r, int circle_sides) {
-    glPushMatrix();
-    glTranslated(positions[body_index][step].x(), positions[body_index][step].y(), positions[body_index][step].z());
-    glBegin(GL_TRIANGLE_FAN);
-    for (int i = 0; i <= circle_sides; i++) {
-        double a = i * 2.0f * M_PI / circle_sides;
-        glVertex3f(r * std::cos(a), r * std::sin(a), 0);
-    }
-    glEnd();
-    glPopMatrix();
-}
-
-
-void MainScene2d::drawSphere(int body_index, double r, int latitudes, int longitudes) {
+void MainScene3d::drawBall(int body_index, double r) {
+    int latitudes = 50;
+    int longitudes = 50;
     glPushMatrix();
     glTranslated(positions[body_index][step].x(), positions[body_index][step].y(), positions[body_index][step].z());
     int i, j;
@@ -139,38 +102,7 @@ void MainScene2d::drawSphere(int body_index, double r, int latitudes, int longit
 }
 
 
-void MainScene2d::change_step() {
-    if (play) {
-        step = (step + draw_every) % steps;
-    }
-    update();
-}
-
-
-double abs_max(double a, double b) {
-    if (fabs(a) > fabs(b)) {
-        return a;
-    }
-    return b;
-}
-
-double max(double a, double b) {
-    if (a > b) {
-        return a;
-    }
-    return b;
-}
-
-
-double min(double a, double b) {
-    if (a < b) {
-        return a;
-    }
-    return b;
-}
-
-
-double MainScene2d::get_scene_size() {
+double MainScene3d::get_scene_size() {
     double scene_size = 0;
     for (int i = 0; i < steps; i++) {
         for (int body_index = 0; body_index < bodies_number; body_index++) {
@@ -192,7 +124,7 @@ double MainScene2d::get_scene_size() {
 }
 
 
-Vec3 MainScene2d::get_scene_center() {
+Vec3 MainScene3d::get_scene_center() {
     double x_min = std::numeric_limits<double>::max();
     double x_max = std::numeric_limits<double>::lowest();
 
@@ -227,23 +159,23 @@ Vec3 MainScene2d::get_scene_center() {
 }
 
 
-void MainScene2d::mousePressEvent(QMouseEvent* mouse) {
+void MainScene3d::mousePressEvent(QMouseEvent* mouse) {
     mousePos = mouse->position().toPoint();
 }
 
 
-void MainScene2d::mouseMoveEvent(QMouseEvent* mouse) {
+void MainScene3d::mouseMoveEvent(QMouseEvent* mouse) {
     double moveCoeff = 0.01;
     xRot = moveCoeff * 180 / M_PI * (mouse->position().y() - mousePos.y());
     yRot = moveCoeff * 180 / M_PI * (mouse->position().x() - mousePos.x());
     update();
 }
 
-void MainScene2d::wheelEvent(QWheelEvent *wheel) {
+void MainScene3d::wheelEvent(QWheelEvent *wheel) {
     zoom *= pow(0.9, wheel->angleDelta().y() * 0.01);
 }
 
-void MainScene2d::keyPressEvent(QKeyEvent* key) {
+void MainScene3d::keyPressEvent(QKeyEvent* key) {
     if (key->key() == Qt::Key_1) {
         step = 0;
     } else if (key->key() == Qt::Key_2) {
