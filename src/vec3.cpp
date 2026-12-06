@@ -44,12 +44,12 @@ double Vec3::z() const {
 
 
 double Vec3::get_norm() const {
-    return sqrt(_x * _x + _y * _y);
+    return sqrt(_x * _x + _y * _y + _z * _z);
 }
 
 
 double Vec3::get_norm_squared() const {
-    return _x * _x + _y * _y;
+    return _x * _x + _y * _y + _z * _z;
 }
 
 
@@ -71,7 +71,7 @@ void Vec3::set_z(double z0) {
 Vec3& Vec3::operator=(const Vec3& vec) {
     _x = vec._x;
     _y = vec._y;
-    _z = vec._y;
+    _z = vec._z;
     return *this;
 }
 
@@ -234,12 +234,12 @@ std::ostream& operator<<(std::ostream& out, const Vec3& vec) {
 
 
 std::istream& operator>>(std::istream& in, Vec3& vec) {
-    return in >> vec._x >> vec._y;
+    return in >> vec._x >> vec._y >> vec._z;
 }
 
 
 Vec3 Vec3::normalized() const {
-    return Vec3(_x / this->get_norm(), _y / this->get_norm(), _z / this->get_norm());
+    return Vec3(_x, _y, _z) / this->get_norm();
 }
 
 
@@ -254,7 +254,7 @@ double cross2(const Vec3& a, const Vec3& b) {
 
 
 double dot(const Vec3& a, const Vec3& b) {
-    return a._x * b._x + a._y * b._y;
+    return a._x * b._x + a._y * b._y + a._z * b._z;
 }
 
 

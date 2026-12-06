@@ -2,11 +2,9 @@
 #include <chrono>
 #include "src/presenter.hpp"
 #include "src/simulation.hpp"
-
 #include "src/mainwindow.hpp"
 
 #include <QApplication>
-#include <QGuiApplication>
 #include <fstream>
 #include <filesystem>
 
@@ -16,7 +14,13 @@ int draw(int argc, char *argv[], std::string& config_path, std::string& config_n
     Presenter_draw presenter = Presenter_draw(config_path, config_name);
     presenter.read_positions_bin();
     QApplication a(argc, argv);
-    MainScene scene = MainScene(presenter.get_bodies_number(), presenter.get_write_steps(), presenter.get_draw_every(), presenter.get_positions());
+    MainScene scene = MainScene(
+        presenter.get_dim(),
+        presenter.get_bodies_number(),
+        presenter.get_write_steps(),
+        presenter.get_draw_every(),
+        presenter.get_positions()
+        );
     scene.resize(1280, 720);
     scene.show();
 

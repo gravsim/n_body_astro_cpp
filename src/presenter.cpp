@@ -16,7 +16,7 @@ Presenter::Presenter(std::string& config_path, std::string& config_name) {
     this->bodies_number = case_settings["bodies_number"].as<int>();
     this->G = case_settings["gravitational_constant"].as<double>();
     this->enable_3d = case_settings["enable_3d"].as<bool>();
-    this->Dim = enable_3d ? 3 : 2;
+    this->dim = enable_3d ? 3 : 2;
     this->end_time = case_settings["end_time"].as<double>();
     this->write_period = case_settings["write_period"].as<double>();
     this->timestep = case_settings["custom_time_step"].as<double>();
@@ -73,7 +73,12 @@ void Presenter_compute::set_directory_bin() {
 
 void Presenter_compute::write_positions_txt(Body* bodies) const {
     for (int i = 0; i < bodies_number; i++) {
-        *outfile << bodies[i].get_position().x() << " " << bodies[i].get_position().y() << " ";
+        if (dim == 2) {
+            *outfile << bodies[i].get_position().x() << " " << bodies[i].get_position().y() << " ";
+        } else {
+            *outfile << bodies[i].get_position().x() << " " << bodies[i].get_position().y() << " " << bodies[i].get_position().z() << " ";
+        }
+
         outfile->flush();
     }
     *outfile << "\n";
@@ -82,8 +87,13 @@ void Presenter_compute::write_positions_txt(Body* bodies) const {
 
 void Presenter_compute::write_positions_bin(Body* bodies) const {
     for (int i = 0; i < bodies_number; i++) {
-        double position[2] = {bodies[i].get_position().x(), bodies[i].get_position().y()};
-        outfile->write(reinterpret_cast<const char*>(position), sizeof position);
+        if (dim == 2) {
+            double position[2] = {bodies[i].get_position().x(), bodies[i].get_position().y()};
+            outfile->write(reinterpret_cast<const char*>(position), sizeof position);
+        } else {
+            double position[3] = {bodies[i].get_position().x(), bodies[i].get_position().y(), bodies[i].get_position().z()};
+            outfile->write(reinterpret_cast<const char*>(position), sizeof position);
+        }
     }
 }
 
@@ -108,10 +118,18 @@ void Presenter_draw::read_positions_bin() const {
     std::ifstream file(config_path + "/body_positions.bin", std::ios::binary);
     for (int i = 0; i < write_steps; i++) {
         for (int body_index = 0; body_index < bodies_number; body_index++) {
-            double position[2];
-            file.read(reinterpret_cast<char*>(position), sizeof position);
-            positions[body_index][i].set_x(position[0]);
-            positions[body_index][i].set_y(position[1]);
+            if (dim == 2) {
+                double position[2];
+                file.read(reinterpret_cast<char*>(position), sizeof position);
+                positions[body_index][i].set_x(position[0]);
+                positions[body_index][i].set_y(position[1]);
+            } else {
+                double position[3];
+                file.read(reinterpret_cast<char*>(position), sizeof position);
+                positions[body_index][i].set_x(position[0]);
+                positions[body_index][i].set_y(position[1]);
+                positions[body_index][i].set_z(position[2]);
+            }
         }
     }
     file.close();
@@ -121,12 +139,20 @@ void Presenter_draw::read_positions_bin() const {
 void Presenter_draw::read_positions_txt() const {
     double x;
     double y;
+    double z;
     std::ifstream file(config_path + "/body_positions.txt");
     for (int i = 0; i < write_steps; i++) {
         for (int body_index = 0; body_index < bodies_number; body_index++) {
-            file >> x >> y;
-            positions[body_index][i].set_x(x);
-            positions[body_index][i].set_y(y);
+            if (dim == 2) {
+                file >> x >> y;
+                positions[body_index][i].set_x(x);
+                positions[body_index][i].set_y(y);
+            } else {
+                file >> x >> y >> z;
+                positions[body_index][i].set_x(x);
+                positions[body_index][i].set_y(y);
+                positions[body_index][i].set_z(z);
+            }
         }
     }
     file.close();

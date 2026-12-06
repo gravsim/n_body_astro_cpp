@@ -10,7 +10,7 @@ protected:
     int bodies_number;
     double G;
     bool enable_3d;
-    unsigned int Dim;
+    unsigned int dim;
     double end_time;
     double write_period;
     double timestep;
@@ -25,6 +25,7 @@ public:
     int get_bodies_number() const {return bodies_number;}
     double get_G() const {return G;}
     bool get_enable_3d() const {return enable_3d;}
+    unsigned int get_dim() const {return dim;}
     double get_end_time() const {return end_time;}
     double get_write_period() const {return write_period;}
     double get_timestep() const {return timestep;}
