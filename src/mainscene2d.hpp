@@ -9,8 +9,8 @@
 class MainScene2d: public QOpenGLWindow  {
     Q_OBJECT
 private:
-    void mousePressEvent(QMouseEvent* mouse) override;
-    void mouseMoveEvent(QMouseEvent* mouse) override;
+    // void mousePressEvent(QMouseEvent* mouse) override;
+    // void mouseMoveEvent(QMouseEvent* mouse) override;
     void wheelEvent(QWheelEvent* wheel) override;
     void keyPressEvent(QKeyEvent* key) override;
 protected:
@@ -29,6 +29,7 @@ protected:
     double xPos;
     double yPos;
     bool play;
+    bool fullScreen;
     QPoint mousePos;
 
     void initializeGL() override;

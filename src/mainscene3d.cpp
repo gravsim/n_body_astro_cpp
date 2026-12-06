@@ -1,5 +1,4 @@
 #include "mainscene3d.hpp"
-#include <QSurfaceFormat>
 #include <QMouseEvent>
 #include "cmath"
 
@@ -174,42 +173,42 @@ void MainScene3d::mouseMoveEvent(QMouseEvent* mouse) {
 void MainScene3d::wheelEvent(QWheelEvent *wheel) {
     zoom *= pow(0.9, wheel->angleDelta().y() * 0.01);
 }
-
-void MainScene3d::keyPressEvent(QKeyEvent* key) {
-    if (key->key() == Qt::Key_1) {
-        step = 0;
-    } else if (key->key() == Qt::Key_2) {
-        step = steps / 9 * 1;
-    } else if (key->key() == Qt::Key_3) {
-        step = steps / 9 * 2;
-    } else if (key->key() == Qt::Key_4) {
-        step = steps / 9 * 3;
-    } else if (key->key() == Qt::Key_5) {
-        step = steps / 9 * 4;
-    } else if (key->key() == Qt::Key_6) {
-        step = steps / 9 * 5;
-    } else if (key->key() == Qt::Key_7) {
-        step = steps / 9 * 6;
-    } else if (key->key() == Qt::Key_8) {
-        step = steps / 9 * 7;
-    } else if (key->key() == Qt::Key_9) {
-        step = steps / 9 * 8;
-    }
-    else if (key->key() == Qt::Key_A) {
-        xPos -= sceneSize * 0.1;;
-    } else if (key->key() == Qt::Key_D) {
-        xPos += sceneSize * 0.1;;
-    } else if (key->key() == Qt::Key_S) {
-        yPos -= sceneSize * 0.1;;
-    } else if (key->key() == Qt::Key_W) {
-        yPos += sceneSize * 0.1;;
-    }
-    else if (key->key() == Qt::Key_T) {
-        xPos = 0;
-        yPos = 0;
-    }
-    else if (key->key() == Qt::Key_Space) {
-        play = !play;
-    }
-}
-
+//
+// void MainScene3d::keyPressEvent(QKeyEvent* key) {
+//     if (key->key() == Qt::Key_1) {
+//         step = 0;
+//     } else if (key->key() == Qt::Key_2) {
+//         step = steps / 9 * 1;
+//     } else if (key->key() == Qt::Key_3) {
+//         step = steps / 9 * 2;
+//     } else if (key->key() == Qt::Key_4) {
+//         step = steps / 9 * 3;
+//     } else if (key->key() == Qt::Key_5) {
+//         step = steps / 9 * 4;
+//     } else if (key->key() == Qt::Key_6) {
+//         step = steps / 9 * 5;
+//     } else if (key->key() == Qt::Key_7) {
+//         step = steps / 9 * 6;
+//     } else if (key->key() == Qt::Key_8) {
+//         step = steps / 9 * 7;
+//     } else if (key->key() == Qt::Key_9) {
+//         step = steps / 9 * 8;
+//     }
+//     else if (key->key() == Qt::Key_A) {
+//         xPos -= sceneSize * 0.1;;
+//     } else if (key->key() == Qt::Key_D) {
+//         xPos += sceneSize * 0.1;;
+//     } else if (key->key() == Qt::Key_S) {
+//         yPos -= sceneSize * 0.1;;
+//     } else if (key->key() == Qt::Key_W) {
+//         yPos += sceneSize * 0.1;;
+//     }
+//     else if (key->key() == Qt::Key_T) {
+//         xPos = 0;
+//         yPos = 0;
+//     }
+//     else if (key->key() == Qt::Key_Space) {
+//         play = !play;
+//     }
+// }
+//

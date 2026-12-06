@@ -9,11 +9,9 @@ MainScene2d::MainScene2d(int dim, int new_bodies_number, int new_steps, int draw
     bodies_number(new_bodies_number),
     steps(new_steps),
     draw_every(draw_every),
-    positions(new_positions)
+    positions(new_positions),
+    fullScreen(false)
 {
-    // for (int i = 0; i < steps; i++) {
-    //     std::cout << positions[0][i] << "\n";
-    // }
     QSurfaceFormat fmt = format();
     fmt.setSamples(16);
     setFormat(fmt);
@@ -56,15 +54,15 @@ void MainScene2d::resizeGL(int w, int h) {
 void MainScene2d::paintGL() {
     GLfloat colors[10][3] = {{1, 0, 0}, {0, 1, 0}, {0.1, 0.4, 1}, {1, 1, 0}};
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
-    double radius = 0.03 * sceneSize;
+    double radius = 0.001 * sceneSize;
     double linewidth = 4.0;
     glLineWidth(linewidth);
     glPointSize(linewidth);
     glLoadIdentity();
-    double distance = sceneSize;
-    glTranslated(xPos, yPos, -distance * zoom);
 
-    glTranslated(-scene_center.x(), -scene_center.y(), -scene_center.z());
+    glTranslated(-scene_center.x(), -scene_center.y(), 0);
+    glTranslated(-xPos, -yPos, -sceneSize);
+    glScaled(zoom, zoom, 0);
     for (int body_index = 0; body_index < bodies_number; body_index++) {
         if (bodies_number <= 4) {
             glColor3fv(colors[body_index]);
@@ -80,12 +78,12 @@ void MainScene2d::paintGL() {
 void MainScene2d::drawLine(int body_index) {
     glBegin(GL_LINE_STRIP);
     for (int i = 0; i < step; i++) {
-        glVertex3d(positions[body_index][i].x(), positions[body_index][i].y(), positions[body_index][i].z());
+        glVertex3d(positions[body_index][i].x(), positions[body_index][i].y(), 0);
     }
     glEnd();
     glBegin(GL_POINTS);
     for (int i = 0; i < step; i++) {
-        glVertex3d(positions[body_index][i].x(), positions[body_index][i].y(), positions[body_index][i].z());
+        glVertex3d(positions[body_index][i].x(), positions[body_index][i].y(), 0);
     }
     glEnd();
 }
@@ -94,7 +92,7 @@ void MainScene2d::drawLine(int body_index) {
 void MainScene2d::drawBall(int body_index, double r) {
     int circle_sides = 50;
     glPushMatrix();
-    glTranslated(positions[body_index][step].x(), positions[body_index][step].y(), positions[body_index][step].z());
+    glTranslated(positions[body_index][step].x(), positions[body_index][step].y(), 0);
     glBegin(GL_TRIANGLE_FAN);
     for (int i = 0; i <= circle_sides; i++) {
         double a = i * 2.0f * M_PI / circle_sides;
@@ -179,22 +177,22 @@ Vec3 MainScene2d::get_scene_center() {
     return Vec3((x_min + x_max) / 2, (y_min + y_max) / 2, 0);
 }
 
-
-void MainScene2d::mousePressEvent(QMouseEvent* mouse) {
-    mousePos = mouse->position().toPoint();
-}
-
-
-void MainScene2d::mouseMoveEvent(QMouseEvent* mouse) {
-    double moveCoeff = 0.01;
-    xPos = moveCoeff * 180 / M_PI * (mouse->position().y() - mousePos.y());
-    yPos = moveCoeff * 180 / M_PI * (mouse->position().x() - mousePos.x());
-    update();
-}
+//
+// void MainScene2d::mousePressEvent(QMouseEvent* mouse) {
+//     mousePos = mouse->position().toPoint();
+// }
+//
+//
+// void MainScene2d::mouseMoveEvent(QMouseEvent* mouse) {
+//     double moveCoeff = 0.001;
+//     xPos -= moveCoeff * (mouse->position().x() - mousePos.x());
+//     yPos += moveCoeff * (mouse->position().y() - mousePos.y());
+//     update();
+// }
 
 
 void MainScene2d::wheelEvent(QWheelEvent *wheel) {
-    zoom *= pow(0.9, wheel->angleDelta().y() * 0.01);
+    zoom *= pow(1.1, wheel->angleDelta().y() * 0.01);
 }
 
 
@@ -219,13 +217,13 @@ void MainScene2d::keyPressEvent(QKeyEvent* key) {
         step = steps / 9 * 8;
     }
     else if (key->key() == Qt::Key_A) {
-        xPos -= sceneSize * 0.1;;
+        xPos -= sceneSize * 0.1;
     } else if (key->key() == Qt::Key_D) {
-        xPos += sceneSize * 0.1;;
+        xPos += sceneSize * 0.1;
     } else if (key->key() == Qt::Key_S) {
-        yPos -= sceneSize * 0.1;;
+        yPos -= sceneSize * 0.1;
     } else if (key->key() == Qt::Key_W) {
-        yPos += sceneSize * 0.1;;
+        yPos += sceneSize * 0.1;
     }
     else if (key->key() == Qt::Key_T) {
         xPos = 0;
@@ -233,6 +231,14 @@ void MainScene2d::keyPressEvent(QKeyEvent* key) {
     }
     else if (key->key() == Qt::Key_Space) {
         play = !play;
+    }
+    else if (key->key() == Qt::Key_F11) {
+        if (fullScreen) {
+            show();
+        } else {
+            showFullScreen();
+        }
+        fullScreen = !fullScreen;
     }
 }
 

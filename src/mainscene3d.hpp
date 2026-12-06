@@ -2,8 +2,6 @@
 #define MAINSCENE3D_H
 
 #include "vec3.hpp"
-#include <QOpenGLWindow>
-#include <QTimer>
 #include "mainscene2d.hpp"
 
 
@@ -18,7 +16,6 @@ private:
     void mousePressEvent(QMouseEvent* mouse) override;
     void mouseMoveEvent(QMouseEvent* mouse) override;
     void wheelEvent(QWheelEvent* wheel) override;
-    void keyPressEvent(QKeyEvent* key) override;
 protected:
     void initializeGL() override;
     void resizeGL(int w, int h) override;
