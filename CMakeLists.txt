@@ -29,11 +29,10 @@ qt_add_executable(n_body_astro_cpp
         src/mainwindow.cpp
         src/mainwindow.hpp
         src/body.cpp
-        src/vec.cpp
-        src/vec2.cpp
+        src/vec3.cpp
         src/simulation.cpp
-        src/methods.hpp
-        src/methods.cpp
+        src/integrators.cpp
+        src/integrators.hpp
         src/presenter.cpp
 )
 

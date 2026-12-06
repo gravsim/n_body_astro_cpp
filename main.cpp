@@ -4,7 +4,6 @@
 #include "src/simulation.hpp"
 
 #include "src/mainwindow.hpp"
-#include "src/vec2.hpp"
 
 #include <QApplication>
 #include <QGuiApplication>
@@ -14,23 +13,15 @@
 
 int draw(int argc, char *argv[], std::string& config_path, std::string& config_name) {
     std::cout << "Starting visualization.\n";
-    Presenter presenter = Presenter<2>(config_path, config_name);
-    int D = presenter.get_enable_3d() ? 3 : 2;
-    Vec<2>** positions = new Vec<2>*[presenter.get_bodies_number()];
-    for (int i = 0; i < presenter.get_bodies_number(); i++) {
-        positions[i] = new Vec<2>[presenter.get_write_steps()];
-    }
-    presenter.read_positions_bin(positions);
+    Presenter_draw presenter = Presenter_draw(config_path, config_name);
+    presenter.read_positions_bin();
     QApplication a(argc, argv);
-    MainScene scene = MainScene(presenter.get_bodies_number(), presenter.get_write_steps(), presenter.get_draw_every(), positions);
+    MainScene scene = MainScene(presenter.get_bodies_number(), presenter.get_write_steps(), presenter.get_draw_every(), presenter.get_positions());
     scene.resize(1280, 720);
     scene.show();
 
     int result = QApplication::exec();
-    for (int i = 0; i < presenter.get_bodies_number(); i++) {
-        delete[] positions[i];
-    }
-    delete[] positions;
+
     return result;
 }
 
@@ -38,10 +29,10 @@ int draw(int argc, char *argv[], std::string& config_path, std::string& config_n
 void calculate(int argc, char *argv[], std::string& config_path, std::string& config_name) {
     std::cout << "Calculating: " << config_name << "\n";
     config_path = "cases/" + config_path;
-    Presenter presenter = Presenter<2>(config_path, config_name);
+    Presenter_compute presenter = Presenter_compute(config_path, config_name);
     presenter.set_directory_bin();
     Simulation simulation = Simulation(&presenter);
-    Integrator<2>* integrator;
+    Integrator* integrator;
     if (presenter.get_integrator() == "implicit_euler") {
         integrator = new Implicit_Euler(simulation.get_bodies(), presenter.get_bodies_number(), presenter.get_timestep());
     } else if (presenter.get_integrator() == "rk2") {

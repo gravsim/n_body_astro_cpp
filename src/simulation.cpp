@@ -4,11 +4,8 @@
 #include <fstream>
 #include <iostream>
 
-#include "presenter.hpp"
 
-
-template<size_t D>
-Simulation<D>::Simulation(Presenter<D>* presenter):
+Simulation::Simulation(Presenter_compute* presenter):
     bodies_number(presenter->get_bodies_number()),
     G(presenter->get_G()),
     end_time(presenter->get_end_time()),
@@ -17,34 +14,27 @@ Simulation<D>::Simulation(Presenter<D>* presenter):
     steps(static_cast<int>(end_time / timestep)),
     write_steps(static_cast<int>(write_period / timestep))
 {
-    this->bodies = new Body<D>[bodies_number];
+    this->bodies = new Body[bodies_number];
     set_bodies(presenter);
 }
 
 
-template<size_t D>
-Simulation<D>::~Simulation() {
+Simulation::~Simulation() {
     delete[] bodies;
 }
 
 
-template<size_t D>
-Body<D> *Simulation<D>::get_bodies() const {
+Body *Simulation::get_bodies() const {
     return bodies;
 }
 
 
-template<size_t D>
-void Simulation<D>::set_bodies(Presenter<D>* presenter) const {
+void Simulation::set_bodies(Presenter_compute* presenter) const {
     for (int i = 0; i < bodies_number; i++) {
         YAML::Node body_node = presenter->get_bodies_config()["body" + std::to_string(i)];
-        Vec<D> position;
-        Vec<D> velocity;
-        for (int j = 0; j < D; j++) {
-            position.set_coord(j, body_node["position"][j].as<double>());
-            velocity.set_coord(j, body_node["velocity"][j].as<double>());
-        }
-        Body<D> body = Body<D>(
+        Vec3 position = Vec3(body_node["position"][0].as<double>(), body_node["position"][1].as<double>(), body_node["position"][2].as<double>());
+        Vec3 velocity = Vec3(body_node["velocity"][0].as<double>(), body_node["velocity"][1].as<double>(), body_node["velocity"][2].as<double>());
+        Body body = Body(
             G,
             body_node["mass"].as<double>(),
             position,
@@ -55,22 +45,19 @@ void Simulation<D>::set_bodies(Presenter<D>* presenter) const {
 }
 
 
-template<size_t D>
-void Simulation<D>::set_body(int body_index, const Body<D>& body) const {
+void Simulation::set_body(int body_index, const Body& body) const {
     bodies[body_index] = body;
 }
 
 
-template<size_t D>
-void Simulation<D>::print_bodies() const {
+void Simulation::print_bodies() const {
     for (int i = 0; i < bodies_number; i++) {
         std::cout << bodies[i] << "\n";
     }
 }
 
 
-template<size_t D>
-void Simulation<D>::simulate(Integrator<D>* integrator, Presenter<D>& presenter) const {
+void Simulation::simulate(Integrator* integrator, Presenter_compute& presenter) const {
     for (int step = 0; step < steps; step++) {
         integrator->make_step(bodies);
         if (step % write_steps == 0) {
@@ -81,7 +68,3 @@ void Simulation<D>::simulate(Integrator<D>* integrator, Presenter<D>& presenter)
         }
     }
 }
-
-
-template class Simulation<2>;
-template class Simulation<3>;

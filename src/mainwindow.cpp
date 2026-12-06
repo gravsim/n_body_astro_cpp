@@ -6,7 +6,7 @@
 GLfloat colors[10][3] = {{1, 0, 0}, {0, 1, 0}, {0.1, 0.4, 1}, {1, 1, 0}};
 
 
-MainScene::MainScene(int new_bodies_number, int new_steps, int draw_every, Vec<2>** new_positions): FOV(70) {
+MainScene::MainScene(int new_bodies_number, int new_steps, int draw_every, Vec3** new_positions): FOV(70) {
     QSurfaceFormat fmt = format();
     fmt.setSamples(8);
     setFormat(fmt);
@@ -132,7 +132,7 @@ double MainScene::get_scene_size() {
 }
 
 
-Vec<2> MainScene::get_scene_center() {
+Vec3 MainScene::get_scene_center() {
     double x_min = std::numeric_limits<double>::max();
     double x_max = std::numeric_limits<double>::lowest();
 
@@ -154,7 +154,7 @@ Vec<2> MainScene::get_scene_center() {
             }
         }
     }
-    return Vec<2>((x_min + x_max) / 2, (y_min + y_max) / 2);
+    return Vec3((x_min + x_max) / 2, (y_min + y_max) / 2, 0);
 }
 
 

@@ -1,7 +1,7 @@
 #ifndef MAINWINDOW_H
 #define MAINWINDOW_H
 
-#include "vec2.hpp"
+#include "vec3.hpp"
 #include <QOpenGLWindow>
 #include <QTimer>
 
@@ -11,12 +11,12 @@ class MainScene: public QOpenGLWindow  {
 private:
     int step;
     QTimer timer;
-    Vec<2>** positions;
+    Vec3** positions;
     int bodies_number;
     int steps;
     double sceneSize;
     int draw_every;
-    Vec<2> scene_center;
+    Vec3 scene_center;
 
     const double FOV;
     double xRot;
@@ -33,9 +33,9 @@ protected:
     void resizeGL(int w, int h) override;
     void paintGL() override;
     double get_scene_size();
-    Vec<2> get_scene_center();
+    Vec3 get_scene_center();
 public:
-    MainScene(int new_bodies_number, int new_steps, int draw_every, Vec<2>** new_positions);
+    MainScene(int new_bodies_number, int new_steps, int draw_every, Vec3** new_positions);
 public slots:
     void change_position();
 };
