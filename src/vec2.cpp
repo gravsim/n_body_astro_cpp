@@ -1,23 +1,6 @@
 #include "vec2.hpp"
 #include <cmath>
-#define PRECISION 1e-15
 
-
-
-bool double_equal(double a, double b) {
-    return fabs(a - b) <= PRECISION;
-}
-
-
-int int_sign(double a) {
-    if (a < -PRECISION) {
-        return -1;
-    }
-    if (a > PRECISION) {
-        return 1;
-    }
-    return 0;
-}
 
 
 Vec<2>::Vec(): _x(0), _y(0) {
@@ -169,6 +152,30 @@ bool Vec<2>::operator>(const Vec& vec) const {
         return _y > vec._y;
     }
     return false;
+}
+
+
+double Vec<2>::operator[](int coord) const {
+    switch (coord) {
+        case 0:
+            return _x;
+        case 1:
+            return _y;
+        default:
+            return 0;
+    }
+}
+
+
+void Vec<2>::set_coord(int coord, double value) {
+    switch (coord) {
+        case 0:
+            _x = value;
+        case 1:
+            _y = value;
+        default:
+            return;
+    }
 }
 
 

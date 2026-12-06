@@ -3,6 +3,7 @@
 #include "yaml-cpp/yaml.h"
 
 
+template<size_t D>
 class Presenter {
 private:
     std::string config_path;
@@ -26,11 +27,11 @@ public:
     void set_directory_bin();
     void set_directory_txt();
 
-    void write_positions_bin(Body* bodies) const;
-    void write_positions_txt(Body* bodies) const;
+    void write_positions_bin(Body<D>* bodies) const;
+    void write_positions_txt(Body<D>* bodies) const;
 
-    void read_positions_bin(Vec<2>** positions) const;
-    void read_positions_txt(Vec<2>** positions) const;
+    void read_positions_bin(Vec<D>** positions) const;
+    void read_positions_txt(Vec<D>** positions) const;
 
     int get_bodies_number() const {return bodies_number;}
     double get_G() const {return G;}

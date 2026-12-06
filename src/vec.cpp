@@ -73,41 +73,48 @@ void Vec<D>::set_y(double y0) {
 
 
 template<size_t D>
+void Vec<D>::set_z(double z0) {
+    this->_z = z0;
+}
+
+
+
+template<size_t D>
 Vec<D>& Vec<D>::operator=(const Vec& vec) {
     _x = vec._x;
     _y = vec._y;
+    _z = vec._y;
     return *this;
 }
 
 
 template<size_t D>
 Vec<D> Vec<D>::operator+(const Vec& vec) const {
-    return Vec(_x + vec._x, _y + vec._y);
+    return Vec(_x + vec._x, _y + vec._y, _z + vec._z);
 }
 
 
 template<size_t D>
 Vec<D> Vec<D>::operator-(const Vec& vec) const {
-    return Vec(_x - vec._x, _y - vec._y);
+    return Vec(_x - vec._x, _y - vec._y, _z - vec._z);
 }
 
 
 template<size_t D>
 Vec<D> Vec<D>::operator-() const {
-    return Vec(-_x, -_y);
+    return Vec<D>(-_x, -_y, -_z);
 }
 
 
 template<size_t D>
 Vec<D> Vec<D>::operator*(double coefficient) const {
-    return Vec(_x * coefficient, _y * coefficient);
+    return Vec(_x * coefficient, _y * coefficient, _z * coefficient);
 }
-
 
 
 template<size_t D>
 Vec<D> Vec<D>::operator/(double coefficient) const {
-    return Vec(_x / coefficient, _y / coefficient);
+    return Vec(_x / coefficient, _y / coefficient, _z / coefficient);
 }
 
 
@@ -115,6 +122,7 @@ template<size_t D>
 Vec<D>& Vec<D>::operator+=(const Vec& vec) {
     _x += vec._x;
     _y += vec._y;
+    _z += vec._z;
     return *this;
 }
 
@@ -123,6 +131,7 @@ template<size_t D>
 Vec<D>& Vec<D>::operator-=(const Vec& vec) {
     _x -= vec._x;
     _y -= vec._y;
+    _z -= vec._z;
     return *this;
 }
 
@@ -131,6 +140,7 @@ template<size_t D>
 Vec<D>& Vec<D>::operator*=(double coefficient) {
     _x *= coefficient;
     _y *= coefficient;
+    _z *= coefficient;
     return *this;
 }
 
@@ -139,13 +149,14 @@ template<size_t D>
 Vec<D>& Vec<D>::operator/=(double coefficient) {
     _x /= coefficient;
     _y /= coefficient;
+    _z /= coefficient;
     return *this;
 }
 
 
 template<size_t D>
 bool Vec<D>::operator==(const Vec& vec) const {
-    return double_equal(_x, vec._x) && double_equal(_y, vec._y);
+    return double_equal(_x, vec._x) && double_equal(_y, vec._y) && double_equal(_z, vec._z);
 }
 
 
@@ -156,6 +167,9 @@ bool Vec<D>::operator<=(const Vec& vec) const {
     }
     if (!double_equal(_y, vec._y)) {
         return _y <= vec._y;
+    }
+    if (!double_equal(_z, vec._z)) {
+        return _z <= vec._z;
     }
     return false;
 }
@@ -169,6 +183,9 @@ bool Vec<D>::operator>=(const Vec& vec) const {
     if (!double_equal(_y, vec._y)) {
         return _y >= vec._y;
     }
+    if (!double_equal(_z, vec._z)) {
+        return _z >= vec._z;
+    }
     return false;
 }
 
@@ -180,6 +197,9 @@ bool Vec<D>::operator<(const Vec& vec) const {
     }
     if (!double_equal(_y, vec._y)) {
         return _y < vec._y;
+    }
+    if (!double_equal(_z, vec._z)) {
+        return _z < vec._z;
     }
     return false;
 }
@@ -193,19 +213,53 @@ bool Vec<D>::operator>(const Vec& vec) const {
     if (!double_equal(_y, vec._y)) {
         return _y > vec._y;
     }
+    if (!double_equal(_z, vec._z)) {
+        return _z > vec._z;
+    }
     return false;
 }
 
+
+template<size_t D>
+double Vec<D>::operator[](int coord) const {
+    switch (coord) {
+        case 0:
+            return _x;
+        case 1:
+            return _y;
+        case 2:
+            return _z;
+        default:
+            return 0;
+    }
+}
+
+
+template<size_t D>
+void Vec<D>::set_coord(int coord, double value) {
+    switch (coord) {
+        case 0:
+            _x = value;
+        case 1:
+            _y = value;
+        case 2:
+            _z = value;
+        default:
+            return;
+    }
+}
+
+
 template<size_t D>
 std::ostream& operator<<(std::ostream& out, const Vec<D>& vec) {
-    out << "(" << vec.x() << ", " << vec.y() << ") ";
+    out << "(" << vec.x() << ", " << vec.y() << ", " << vec.z() << ") ";
     return out;
 }
 
 
 template<size_t D>
 Vec<D> Vec<D>::normalized() const {
-    return Vec(_x / this->get_norm(), _y / this->get_norm());
+    return Vec(_x / this->get_norm(), _y / this->get_norm(), _z / this->get_norm());
 }
 
 
@@ -240,3 +294,9 @@ template<size_t D>
 double cos_between(const Vec<D>& a, const Vec<D>& b) {
     return dot(a.normalized(), b.normalized());
 }
+
+
+template class Vec<3>;
+
+
+template std::ostream& operator<< <3>(std::ostream&, const Vec<3>&);

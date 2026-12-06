@@ -14,7 +14,7 @@
 
 int draw(int argc, char *argv[], std::string& config_path, std::string& config_name) {
     std::cout << "Starting visualization.\n";
-    Presenter presenter = Presenter(config_path, config_name);
+    Presenter presenter = Presenter<2>(config_path, config_name);
     int D = presenter.get_enable_3d() ? 3 : 2;
     Vec<2>** positions = new Vec<2>*[presenter.get_bodies_number()];
     for (int i = 0; i < presenter.get_bodies_number(); i++) {
@@ -38,10 +38,10 @@ int draw(int argc, char *argv[], std::string& config_path, std::string& config_n
 void calculate(int argc, char *argv[], std::string& config_path, std::string& config_name) {
     std::cout << "Calculating: " << config_name << "\n";
     config_path = "cases/" + config_path;
-    Presenter presenter = Presenter(config_path, config_name);
+    Presenter presenter = Presenter<2>(config_path, config_name);
     presenter.set_directory_bin();
     Simulation simulation = Simulation(&presenter);
-    Integrator* integrator;
+    Integrator<2>* integrator;
     if (presenter.get_integrator() == "implicit_euler") {
         integrator = new Implicit_Euler(simulation.get_bodies(), presenter.get_bodies_number(), presenter.get_timestep());
     } else if (presenter.get_integrator() == "rk2") {

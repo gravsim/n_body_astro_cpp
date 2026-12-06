@@ -2,51 +2,56 @@
 #include "body.hpp"
 
 
+template<size_t D>
 class Integrator {
 protected:
-    const int bodies_number;
+    int bodies_number;
     double timestep;
 public:
-    Integrator(Body* bodies, int bodies_number, double timestep);
+    Integrator(Body<D>* bodies, int bodies_number, double timestep);
     virtual ~Integrator() = default;
-    virtual void make_step(Body* bodies) = 0;
+    virtual void make_step(Body<D>* bodies) = 0;
 };
 
 
-class Euler: public Integrator {
+template<size_t D>
+class Euler: public Integrator<D> {
 protected:
-    Vec<2>* accelerations;
+    Vec<D>* accelerations;
 public:
-    Euler(Body* bodies, int bodies_number, double timestep);
+    Euler(Body<D>* bodies, int bodies_number, double timestep);
     ~Euler() override;
-    void make_step(Body* bodies) override;
+    void make_step(Body<D>* bodies) override;
 };
 
 
-class Implicit_Euler: public Integrator {
+template<size_t D>
+class Implicit_Euler: public Integrator<D> {
 public:
-    Implicit_Euler(Body* bodies, int bodies_number, double timestep);
-    void make_step(Body* bodies) override;
+    Implicit_Euler(Body<D>* bodies, int bodies_number, double timestep);
+    void make_step(Body<D>* bodies) override;
 };
 
 
-class RK2: public Integrator {
+template<size_t D>
+class RK2: public Integrator<D> {
 protected:
-    Vec<2>* half_velocities;
-    Vec<2>* half_positions;
+    Vec<D>* half_velocities;
+    Vec<D>* half_positions;
 public:
-    RK2(Body* bodies, int bodies_number, double timestep);
+    RK2(Body<D>* bodies, int bodies_number, double timestep);
     ~RK2() override;
-    void make_step(Body* bodies) override;
+    void make_step(Body<D>* bodies) override;
 };
 
 
-class Verlet: public Integrator {
+template<size_t D>
+class Verlet: public Integrator<D> {
 protected:
-    Vec<2>* old_positions;
-    Vec<2>* accelerations;
+    Vec<D>* old_positions;
+    Vec<D>* accelerations;
 public:
-    Verlet(Body* bodies, int bodies_number, double timestep);
+    Verlet(Body<D>* bodies, int bodies_number, double timestep);
     ~Verlet() override;
-    void make_step(Body* bodies) override;
+    void make_step(Body<D>* bodies) override;
 };

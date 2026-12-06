@@ -6,7 +6,8 @@
 #include <fstream>
 
 
-Presenter::Presenter(std::string& config_path, std::string& config_name) {
+template<size_t D>
+Presenter<D>::Presenter(std::string& config_path, std::string& config_name) {
     this->config_path = config_path;
     this->config_name = config_name;
     YAML::Node config = YAML::LoadFile(config_path + "/" + config_name + ".yaml");
@@ -34,7 +35,8 @@ Presenter::Presenter(std::string& config_path, std::string& config_name) {
 }
 
 
-Presenter::~Presenter() {
+template<size_t D>
+Presenter<D>::~Presenter() {
     if (outfile != nullptr) {
         outfile->close();
         delete outfile;
@@ -42,7 +44,8 @@ Presenter::~Presenter() {
 }
 
 
-void Presenter::set_directory_txt() {
+template<size_t D>
+void Presenter<D>::set_directory_txt() {
     std::filesystem::create_directory(dir_name);
     std::filesystem::copy_file(config_path + "/" + config_name + ".yaml", dir_name + "/" + config_name + ".yaml", std::filesystem::copy_options::overwrite_existing);
     outfile = new std::ofstream;
@@ -52,7 +55,8 @@ void Presenter::set_directory_txt() {
 }
 
 
-void Presenter::set_directory_bin() {
+template<size_t D>
+void Presenter<D>::set_directory_bin() {
     std::filesystem::create_directory(dir_name);
     std::filesystem::copy_file(config_path + "/" + config_name + ".yaml", dir_name + "/" + config_name + ".yaml", std::filesystem::copy_options::overwrite_existing);
 
@@ -62,7 +66,8 @@ void Presenter::set_directory_bin() {
 }
 
 
-void Presenter::write_positions_txt(Body* bodies) const {
+template<size_t D>
+void Presenter<D>::write_positions_txt(Body<D>* bodies) const {
     for (int i = 0; i < bodies_number; i++) {
         *outfile << bodies[i].get_position().x() << " " << bodies[i].get_position().y() << " ";
         outfile->flush();
@@ -71,7 +76,8 @@ void Presenter::write_positions_txt(Body* bodies) const {
 }
 
 
-void Presenter::write_positions_bin(Body* bodies) const {
+template<size_t D>
+void Presenter<D>::write_positions_bin(Body<D>* bodies) const {
     for (int i = 0; i < bodies_number; i++) {
         double position[2] = {bodies[i].get_position().x(), bodies[i].get_position().y()};
         outfile->write(reinterpret_cast<const char*>(position), sizeof position);
@@ -79,7 +85,8 @@ void Presenter::write_positions_bin(Body* bodies) const {
 }
 
 
-void Presenter::read_positions_bin(Vec<2>** positions) const {
+template<size_t D>
+void Presenter<D>::read_positions_bin(Vec<D>** positions) const {
     std::ifstream file(config_path + "/body_positions.bin", std::ios::binary);
     for (int i = 0; i < write_steps; i++) {
         for (int body_index = 0; body_index < bodies_number; body_index++) {
@@ -93,7 +100,8 @@ void Presenter::read_positions_bin(Vec<2>** positions) const {
 }
 
 
-void Presenter::read_positions_txt(Vec<2>** positions) const {
+template<size_t D>
+void Presenter<D>::read_positions_txt(Vec<D>** positions) const {
     double x;
     double y;
     std::ifstream file(config_path + "/body_positions.txt");
@@ -106,3 +114,7 @@ void Presenter::read_positions_txt(Vec<2>** positions) const {
     }
     file.close();
 }
+
+
+template class Presenter<2>;
+template class Presenter<3>;

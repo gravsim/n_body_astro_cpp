@@ -2,6 +2,7 @@
 #include <iostream>
 #include "vec.hpp"
 
+
 template<>
 class Vec<2>
 {
@@ -35,8 +36,10 @@ public:
     bool operator>=(const Vec& vec) const;
     bool operator<(const Vec& vec) const;
     bool operator>(const Vec& vec) const;
+    double operator[](int coord) const;
+    void set_coord(int coord, double value);
 
-    friend std::istream& operator>>(std::istream& in, Vec<2>& vec);
+    friend std::istream& operator>>(std::istream& in, Vec& vec);
 };
 
 
@@ -60,3 +63,4 @@ double dot(const Vec<2>& a, const Vec<2>& b);
 
 template<>
 int vectors_sign(const Vec<2>& point, const Vec<2>& start, const Vec<2>& end);
+

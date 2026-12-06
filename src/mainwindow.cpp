@@ -1,12 +1,12 @@
 #include "mainwindow.hpp"
 #include <QSurfaceFormat>
 #include <QMouseEvent>
-#include  "cmath"
+#include "cmath"
 
 GLfloat colors[10][3] = {{1, 0, 0}, {0, 1, 0}, {0.1, 0.4, 1}, {1, 1, 0}};
 
 
-MainScene::MainScene(int new_bodies_number, int new_steps, int draw_every, Vec<2>** new_positions): FOV(40) {
+MainScene::MainScene(int new_bodies_number, int new_steps, int draw_every, Vec<2>** new_positions): FOV(70) {
     QSurfaceFormat fmt = format();
     fmt.setSamples(8);
     setFormat(fmt);
@@ -38,8 +38,8 @@ void MainScene::resizeGL(int w, int h) {
     double aspect = double(w) / h;
     glMatrixMode(GL_PROJECTION);
     glLoadIdentity();
-    double near = sceneSize * 1.1;
-    double far = near * 20;
+    double near = sceneSize * 0.1;
+    double far = near * 100;
     double size = near * tan(FOV / 180 * M_PI / 2);
     glFrustum(-aspect * size, aspect * size,  -size, size, near, far);
     glViewport(0, 0, w, h);

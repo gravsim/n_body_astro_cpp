@@ -7,7 +7,8 @@
 #include "presenter.hpp"
 
 
-Simulation::Simulation(Presenter* presenter):
+template<size_t D>
+Simulation<D>::Simulation(Presenter<D>* presenter):
     bodies_number(presenter->get_bodies_number()),
     G(presenter->get_G()),
     end_time(presenter->get_end_time()),
@@ -16,46 +17,60 @@ Simulation::Simulation(Presenter* presenter):
     steps(static_cast<int>(end_time / timestep)),
     write_steps(static_cast<int>(write_period / timestep))
 {
-    this->bodies = new Body[bodies_number];
+    this->bodies = new Body<D>[bodies_number];
     set_bodies(presenter);
 }
 
 
-Simulation::~Simulation() {
+template<size_t D>
+Simulation<D>::~Simulation() {
     delete[] bodies;
 }
 
 
-Body *Simulation::get_bodies() const {
+template<size_t D>
+Body<D> *Simulation<D>::get_bodies() const {
     return bodies;
 }
 
 
-void Simulation::set_bodies(Presenter* presenter) const {
+template<size_t D>
+void Simulation<D>::set_bodies(Presenter<D>* presenter) const {
     for (int i = 0; i < bodies_number; i++) {
         YAML::Node body_node = presenter->get_bodies_config()["body" + std::to_string(i)];
-        Body body = Body(G,
+        Vec<D> position;
+        Vec<D> velocity;
+        for (int j = 0; j < D; j++) {
+            position.set_coord(j, body_node["position"][j].as<double>());
+            velocity.set_coord(j, body_node["velocity"][j].as<double>());
+        }
+        Body<D> body = Body<D>(
+            G,
             body_node["mass"].as<double>(),
-        Vec<2>(body_node["position"][0].as<double>(), body_node["position"][1].as<double>()),
-        Vec<2>(body_node["velocity"][0].as<double>(), body_node["velocity"][1].as<double>()));
+            position,
+            velocity
+        );
         set_body(i, body);
     }
 }
 
 
-void Simulation::set_body(int body_index, const Body& body) const {
+template<size_t D>
+void Simulation<D>::set_body(int body_index, const Body<D>& body) const {
     bodies[body_index] = body;
 }
 
 
-void Simulation::print_bodies() const {
+template<size_t D>
+void Simulation<D>::print_bodies() const {
     for (int i = 0; i < bodies_number; i++) {
         std::cout << bodies[i] << "\n";
     }
 }
 
 
-void Simulation::simulate(Integrator* integrator, Presenter& presenter) const {
+template<size_t D>
+void Simulation<D>::simulate(Integrator<D>* integrator, Presenter<D>& presenter) const {
     for (int step = 0; step < steps; step++) {
         integrator->make_step(bodies);
         if (step % write_steps == 0) {
@@ -66,3 +81,7 @@ void Simulation::simulate(Integrator* integrator, Presenter& presenter) const {
         }
     }
 }
+
+
+template class Simulation<2>;
+template class Simulation<3>;
