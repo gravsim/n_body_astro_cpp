@@ -7,12 +7,15 @@ MainScene3d::MainScene3d(int dim, int new_bodies_number, int new_steps, int draw
 MainScene2d(dim, new_bodies_number, new_steps, draw_every, new_positions),
     FOV(70)
 {
-    scene_center = get_scene_center();
-    sceneSize = get_scene_size();
+    scene_center = MainScene3d::get_scene_center();
+    sceneSize = MainScene3d::get_scene_size();
 
     xRot = 0;
     yRot = 0;
-    zRot = 0;
+
+    xPos = 0;
+    yPos = 0;
+    is_rotating = false;
 }
 
 
@@ -46,18 +49,14 @@ void MainScene3d::paintGL() {
     glPointSize(linewidth);
     glLoadIdentity();
     double distance = sceneSize / tan(FOV / 180 * M_PI / 2);
-    glTranslated(xPos, yPos, -distance * zoom);
+    glTranslated(xPos, yPos, -distance / zoom);
 
     glRotated(xRot, 1, 0, 0);
     glRotated(yRot, 0, 1, 0);
 
-    glTranslated(-scene_center.x(), -scene_center.y(), -scene_center.z());
+    glTranslated(-scene_center.x(), -scene_center.z(), scene_center.y());
     for (int body_index = 0; body_index < bodies_number; body_index++) {
-        if (bodies_number <= 4) {
-            glColor3fv(colors[body_index]);
-        } else {
-            glColor3f(0.5, 0.5, 0.5);
-        }
+        set_color(body_index);
         drawBall(body_index, radius);
         drawLine(body_index);
     }
@@ -67,12 +66,12 @@ void MainScene3d::paintGL() {
 void MainScene3d::drawLine(int body_index) {
     glBegin(GL_LINE_STRIP);
     for (int i = 0; i < step; i++) {
-        glVertex3d(positions[body_index][i].x(), positions[body_index][i].y(), positions[body_index][i].z());
+        glVertex3d(positions[body_index][i].x(), positions[body_index][i].z(), -positions[body_index][i].y());
     }
     glEnd();
     glBegin(GL_POINTS);
     for (int i = 0; i < step; i++) {
-        glVertex3d(positions[body_index][i].x(), positions[body_index][i].y(), positions[body_index][i].z());
+        glVertex3d(positions[body_index][i].x(), positions[body_index][i].z(), -positions[body_index][i].y());
     }
     glEnd();
 }
@@ -82,7 +81,7 @@ void MainScene3d::drawBall(int body_index, double r) {
     int latitudes = 50;
     int longitudes = 50;
     glPushMatrix();
-    glTranslated(positions[body_index][step].x(), positions[body_index][step].y(), positions[body_index][step].z());
+    glTranslated(positions[body_index][step].x(), positions[body_index][step].z(), -positions[body_index][step].y());
     int i, j;
     for(i = 0; i <= latitudes; i++) {
         double lat0 = M_PI * (-0.5 + static_cast<double>(i - 1) / latitudes);
@@ -159,56 +158,70 @@ Vec3 MainScene3d::get_scene_center() {
 
 
 void MainScene3d::mousePressEvent(QMouseEvent* mouse) {
+    is_rotating = true;
     mousePos = mouse->position().toPoint();
 }
 
 
-void MainScene3d::mouseMoveEvent(QMouseEvent* mouse) {
-    double moveCoeff = 0.01;
-    xRot = moveCoeff * 180 / M_PI * (mouse->position().y() - mousePos.y());
-    yRot = moveCoeff * 180 / M_PI * (mouse->position().x() - mousePos.x());
-    update();
+void MainScene3d::mouseReleaseEvent(QMouseEvent*) {
+    is_rotating = false;
 }
 
-void MainScene3d::wheelEvent(QWheelEvent *wheel) {
-    zoom *= pow(0.9, wheel->angleDelta().y() * 0.01);
+
+void MainScene3d::mouseMoveEvent(QMouseEvent* mouse) {
+    if (is_rotating) {
+        double moveCoeff = 0.01;
+        xRot += moveCoeff * 180 / M_PI * (mouse->position().y() - mousePos.y());
+        yRot += moveCoeff * 180 / M_PI * (mouse->position().x() - mousePos.x());
+        mousePos = mouse->position().toPoint();
+        update();
+    }
 }
-//
-// void MainScene3d::keyPressEvent(QKeyEvent* key) {
-//     if (key->key() == Qt::Key_1) {
-//         step = 0;
-//     } else if (key->key() == Qt::Key_2) {
-//         step = steps / 9 * 1;
-//     } else if (key->key() == Qt::Key_3) {
-//         step = steps / 9 * 2;
-//     } else if (key->key() == Qt::Key_4) {
-//         step = steps / 9 * 3;
-//     } else if (key->key() == Qt::Key_5) {
-//         step = steps / 9 * 4;
-//     } else if (key->key() == Qt::Key_6) {
-//         step = steps / 9 * 5;
-//     } else if (key->key() == Qt::Key_7) {
-//         step = steps / 9 * 6;
-//     } else if (key->key() == Qt::Key_8) {
-//         step = steps / 9 * 7;
-//     } else if (key->key() == Qt::Key_9) {
-//         step = steps / 9 * 8;
-//     }
-//     else if (key->key() == Qt::Key_A) {
-//         xPos -= sceneSize * 0.1;;
-//     } else if (key->key() == Qt::Key_D) {
-//         xPos += sceneSize * 0.1;;
-//     } else if (key->key() == Qt::Key_S) {
-//         yPos -= sceneSize * 0.1;;
-//     } else if (key->key() == Qt::Key_W) {
-//         yPos += sceneSize * 0.1;;
-//     }
-//     else if (key->key() == Qt::Key_T) {
-//         xPos = 0;
-//         yPos = 0;
-//     }
-//     else if (key->key() == Qt::Key_Space) {
-//         play = !play;
-//     }
-// }
-//
+
+
+void MainScene3d::keyPressEvent(QKeyEvent* key) {
+    if (key->key() == Qt::Key_1) {
+        step = 0;
+    } else if (key->key() == Qt::Key_2) {
+        step = steps / 9 * 1;
+    } else if (key->key() == Qt::Key_3) {
+        step = steps / 9 * 2;
+    } else if (key->key() == Qt::Key_4) {
+        step = steps / 9 * 3;
+    } else if (key->key() == Qt::Key_5) {
+        step = steps / 9 * 4;
+    } else if (key->key() == Qt::Key_6) {
+        step = steps / 9 * 5;
+    } else if (key->key() == Qt::Key_7) {
+        step = steps / 9 * 6;
+    } else if (key->key() == Qt::Key_8) {
+        step = steps / 9 * 7;
+    } else if (key->key() == Qt::Key_9) {
+        step = steps / 9 * 8;
+    }
+    else if (key->key() == Qt::Key_A) {
+        xPos += sceneSize * 0.1 / zoom;
+    } else if (key->key() == Qt::Key_D) {
+        xPos -= sceneSize * 0.1 / zoom;
+    } else if (key->key() == Qt::Key_S) {
+        yPos += sceneSize * 0.1 / zoom;
+    } else if (key->key() == Qt::Key_W) {
+        yPos -= sceneSize * 0.1 / zoom;
+    }
+    else if (key->key() == Qt::Key_T) {
+        xPos = 0;
+        yPos = 0;
+
+    }
+    else if (key->key() == Qt::Key_Space) {
+        play = !play;
+    }
+    else if (key->key() == Qt::Key_F11) {
+        if (fullScreen) {
+            show();
+        } else {
+            showFullScreen();
+        }
+        fullScreen = !fullScreen;
+    }
+}

@@ -9,10 +9,12 @@
 class MainScene2d: public QOpenGLWindow  {
     Q_OBJECT
 private:
-    // void mousePressEvent(QMouseEvent* mouse) override;
-    // void mouseMoveEvent(QMouseEvent* mouse) override;
     void wheelEvent(QWheelEvent* wheel) override;
     void keyPressEvent(QKeyEvent* key) override;
+    void mousePressEvent(QMouseEvent* mouse) override;
+    void mouseMoveEvent(QMouseEvent* mouse) override;
+    void mouseReleaseEvent(QMouseEvent* ) override;
+    bool is_moving;
 protected:
     int dim;
     int step;
@@ -37,6 +39,7 @@ protected:
     void paintGL() override;
     virtual double get_scene_size();
     virtual Vec3 get_scene_center();
+    virtual void set_color(int body_index);
 public:
     MainScene2d(int dim, int new_bodies_number, int new_steps, int draw_every, Vec3** new_positions);
     virtual void drawLine(int body_index);

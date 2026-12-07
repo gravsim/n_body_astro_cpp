@@ -20,14 +20,15 @@ MainScene2d::MainScene2d(int dim, int new_bodies_number, int new_steps, int draw
     double fps = 60;
     timer.start(1000.0f / fps);
     step = 0;
-    scene_center = get_scene_center();
-    sceneSize = get_scene_size();
+    scene_center = MainScene2d::get_scene_center();
+    sceneSize = MainScene2d::get_scene_size();
 
     zoom = 1;
 
     xPos = 0;
     yPos = 0;
     play = true;
+    is_moving = false;
 }
 
 
@@ -52,7 +53,6 @@ void MainScene2d::resizeGL(int w, int h) {
 
 
 void MainScene2d::paintGL() {
-    GLfloat colors[10][3] = {{1, 0, 0}, {0, 1, 0}, {0.1, 0.4, 1}, {1, 1, 0}};
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
     double radius = 0.001 * sceneSize;
     double linewidth = 4.0;
@@ -60,17 +60,22 @@ void MainScene2d::paintGL() {
     glPointSize(linewidth);
     glLoadIdentity();
 
-    glTranslated(-scene_center.x(), -scene_center.y(), 0);
-    glTranslated(-xPos, -yPos, -sceneSize);
-    glScaled(zoom, zoom, 0);
+    glScaled(zoom, zoom, 1);
+    glTranslated(-scene_center.x() - xPos, -scene_center.y() - yPos, -sceneSize);
     for (int body_index = 0; body_index < bodies_number; body_index++) {
-        if (bodies_number <= 4) {
-            glColor3fv(colors[body_index]);
-        } else {
-            glColor3f(0.5, 0.5, 0.5);
-        }
+        set_color(body_index);
         drawBall(body_index, radius);
         drawLine(body_index);
+    }
+}
+
+
+void MainScene2d::set_color(int body_index) {
+    GLfloat colors[10][3] = {{1, 0, 0}, {0, 1, 0}, {0.1, 0.4, 1}, {1, 1, 0}};
+    if (bodies_number <= 4) {
+        glColor3fv(colors[body_index]);
+    } else {
+        glColor3f(1.0, 1.0, 1.0);
     }
 }
 
@@ -177,22 +182,31 @@ Vec3 MainScene2d::get_scene_center() {
     return Vec3((x_min + x_max) / 2, (y_min + y_max) / 2, 0);
 }
 
-//
-// void MainScene2d::mousePressEvent(QMouseEvent* mouse) {
-//     mousePos = mouse->position().toPoint();
-// }
-//
-//
-// void MainScene2d::mouseMoveEvent(QMouseEvent* mouse) {
-//     double moveCoeff = 0.001;
-//     xPos -= moveCoeff * (mouse->position().x() - mousePos.x());
-//     yPos += moveCoeff * (mouse->position().y() - mousePos.y());
-//     update();
-// }
-
 
 void MainScene2d::wheelEvent(QWheelEvent *wheel) {
     zoom *= pow(1.1, wheel->angleDelta().y() * 0.01);
+}
+
+
+void MainScene2d::mousePressEvent(QMouseEvent* mouse) {
+    is_moving = true;
+    mousePos = mouse->position().toPoint();
+}
+
+
+void MainScene2d::mouseReleaseEvent(QMouseEvent*) {
+    is_moving = false;
+}
+
+
+void MainScene2d::mouseMoveEvent(QMouseEvent* mouse) {
+    if (is_moving) {
+        double moveCoeff = 0.003;
+        xPos -= moveCoeff * sceneSize / zoom * (mouse->position().x() - mousePos.x());
+        yPos += moveCoeff * sceneSize / zoom * (mouse->position().y() - mousePos.y());
+        mousePos = mouse->position().toPoint();
+        update();
+    }
 }
 
 
@@ -215,15 +229,6 @@ void MainScene2d::keyPressEvent(QKeyEvent* key) {
         step = steps / 9 * 7;
     } else if (key->key() == Qt::Key_9) {
         step = steps / 9 * 8;
-    }
-    else if (key->key() == Qt::Key_A) {
-        xPos -= sceneSize * 0.1;
-    } else if (key->key() == Qt::Key_D) {
-        xPos += sceneSize * 0.1;
-    } else if (key->key() == Qt::Key_S) {
-        yPos -= sceneSize * 0.1;
-    } else if (key->key() == Qt::Key_W) {
-        yPos += sceneSize * 0.1;
     }
     else if (key->key() == Qt::Key_T) {
         xPos = 0;

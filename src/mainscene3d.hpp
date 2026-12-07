@@ -11,11 +11,12 @@ private:
     const double FOV;
     double xRot;
     double yRot;
-    double zRot;
+    bool is_rotating;
 
+    void keyPressEvent(QKeyEvent* key) override;
     void mousePressEvent(QMouseEvent* mouse) override;
     void mouseMoveEvent(QMouseEvent* mouse) override;
-    void wheelEvent(QWheelEvent* wheel) override;
+    void mouseReleaseEvent(QMouseEvent* ) override;
 protected:
     void initializeGL() override;
     void resizeGL(int w, int h) override;
