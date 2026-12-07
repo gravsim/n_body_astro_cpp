@@ -1,7 +1,6 @@
 #include "mainscene2d.hpp"
 #include <QSurfaceFormat>
 #include <QMouseEvent>
-#include "cmath"
 
 
 MainScene2d::MainScene2d(int dim, int new_bodies_number, int new_steps, int draw_every, Vec3** new_positions):
@@ -54,7 +53,7 @@ void MainScene2d::resizeGL(int w, int h) {
 
 void MainScene2d::paintGL() {
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
-    double radius = 0.001 * sceneSize;
+    double radius = 5.0;
     double linewidth = 4.0;
     glLineWidth(linewidth);
     glPointSize(linewidth);
@@ -64,7 +63,7 @@ void MainScene2d::paintGL() {
     glTranslated(-scene_center.x() - xPos, -scene_center.y() - yPos, -sceneSize);
     for (int body_index = 0; body_index < bodies_number; body_index++) {
         set_color(body_index);
-        drawBall(body_index, radius);
+        drawBall(body_index, radius / zoom);
         drawLine(body_index);
     }
 }
@@ -95,7 +94,7 @@ void MainScene2d::drawLine(int body_index) {
 
 
 void MainScene2d::drawBall(int body_index, double r) {
-    int circle_sides = 50;
+    int circle_sides = 20;
     glPushMatrix();
     glTranslated(positions[body_index][step].x(), positions[body_index][step].y(), 0);
     glBegin(GL_TRIANGLE_FAN);
@@ -229,6 +228,8 @@ void MainScene2d::keyPressEvent(QKeyEvent* key) {
         step = steps / 9 * 7;
     } else if (key->key() == Qt::Key_9) {
         step = steps / 9 * 8;
+    } else if (key->key() == Qt::Key_0) {
+        step = steps - 1;
     }
     else if (key->key() == Qt::Key_T) {
         xPos = 0;

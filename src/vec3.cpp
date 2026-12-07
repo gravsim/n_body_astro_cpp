@@ -1,5 +1,6 @@
 #include "vec3.hpp"
 #include <cmath>
+#include "error.hpp"
 #define PRECISION 1e-15
 
 
@@ -25,8 +26,6 @@ Vec3::Vec3(): _x(0), _y(0), _z(0) {}
 
 Vec3::Vec3(double x, double y, double z): _x(x), _y(y), _z(z) {}
 
-
-Vec3::Vec3(double* array): _x(array[0]), _y(array[1]), _z(array[2]) {}
 
 double Vec3::x() const {
     return _x;
@@ -102,6 +101,9 @@ Vec3 operator*(double coefficient, const Vec3& vec) {
 
 
 Vec3 Vec3::operator/(double coefficient) const {
+    if (double_equal(coefficient, 0.0)) {
+        throw Calculation_error("Coefficient equals 0", "operator/");
+    }
     return Vec3(_x / coefficient, _y / coefficient, _z / coefficient);
 }
 
@@ -131,6 +133,9 @@ Vec3& Vec3::operator*=(double coefficient) {
 
 
 Vec3& Vec3::operator/=(double coefficient) {
+    if (double_equal(coefficient, 0.0)) {
+        throw Calculation_error("Coefficient equals 0", "operator/");
+    }
     _x /= coefficient;
     _y /= coefficient;
     _z /= coefficient;
@@ -200,6 +205,9 @@ bool Vec3::operator>(const Vec3& vec) const {
 
 
 double Vec3::operator[](int coord) const {
+    if (coord < 0 || coord > 2) {
+        throw Calculation_error("Coordinate index must be 0, 1, or 2", "operator[]");
+    }
     switch (coord) {
         case 0:
             return _x;
@@ -214,6 +222,9 @@ double Vec3::operator[](int coord) const {
 
 
 void Vec3::set_coord(int coord, double value) {
+    if (coord < 0 || coord > 2) {
+        throw Calculation_error("Coordinate index must be 0, 1, or 2", "set_coord");
+    }
     switch (coord) {
         case 0:
             _x = value;
@@ -239,7 +250,11 @@ std::istream& operator>>(std::istream& in, Vec3& vec) {
 
 
 Vec3 Vec3::normalized() const {
-    return Vec3(_x, _y, _z) / this->get_norm();
+    double norm = this->get_norm();
+    if (!double_equal(norm, 0)) {
+        return Vec3(_x, _y, _z) / norm;
+    }
+    return Vec3{0, 0, 0};
 }
 
 

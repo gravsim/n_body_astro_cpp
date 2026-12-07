@@ -41,7 +41,6 @@ void MainScene3d::resizeGL(int w, int h) {
 
 
 void MainScene3d::paintGL() {
-    GLfloat colors[10][3] = {{1, 0, 0}, {0, 1, 0}, {0.1, 0.4, 1}, {1, 1, 0}};
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
     double radius = 0.03 * sceneSize;
     double linewidth = 4.0;
@@ -78,8 +77,8 @@ void MainScene3d::drawLine(int body_index) {
 
 
 void MainScene3d::drawBall(int body_index, double r) {
-    int latitudes = 50;
-    int longitudes = 50;
+    int latitudes = 20;
+    int longitudes = 20;
     glPushMatrix();
     glTranslated(positions[body_index][step].x(), positions[body_index][step].z(), -positions[body_index][step].y());
     int i, j;
@@ -198,6 +197,8 @@ void MainScene3d::keyPressEvent(QKeyEvent* key) {
         step = steps / 9 * 7;
     } else if (key->key() == Qt::Key_9) {
         step = steps / 9 * 8;
+    } else if (key->key() == Qt::Key_0) {
+        step = steps - 1;
     }
     else if (key->key() == Qt::Key_A) {
         xPos += sceneSize * 0.1 / zoom;

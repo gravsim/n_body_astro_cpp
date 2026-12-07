@@ -17,7 +17,6 @@ private:
 public:
     Vec3();
     Vec3(double x, double y, double z);
-    Vec3(double* array);
     double x() const;
     double y() const;
     double z() const;

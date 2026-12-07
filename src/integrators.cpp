@@ -1,7 +1,5 @@
 
 #include "integrators.hpp"
-#include "vec3.hpp"
-#include "body.hpp"
 
 
 Integrator::Integrator(Body* bodies, int bodies_number, double timestep):

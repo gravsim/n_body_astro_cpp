@@ -1,7 +1,6 @@
 #pragma once
-#include "body.hpp"
 #include "integrators.hpp"
-#include "presenter.hpp"
+#include "parser.hpp"
 
 
 class Simulation {
@@ -15,11 +14,11 @@ private:
     const int write_steps;
     Body* bodies;
 public:
-    explicit Simulation(Presenter_compute* presenter);
+    explicit Simulation(Parser_compute* parser);
     ~Simulation();
     Body* get_bodies() const;
-    void set_bodies(Presenter_compute* presenter) const;
+    void set_bodies(Parser_compute* parser) const;
     void set_body(int body_index, const Body& body) const;
-    void simulate(Integrator* integrator, Presenter_compute& presenter) const;
+    void simulate(Integrator* integrator, Parser_compute& parser) const;
     void print_bodies() const;
 };

@@ -27,15 +27,14 @@ FetchContent_MakeAvailable(yaml-cpp)
 qt_add_executable(n_body_astro_cpp
         main.cpp
         src/mainscene2d.cpp
-        src/mainscene2d.hpp
         src/mainscene3d.cpp
-        src/mainscene3d.hpp
+        src/error.cpp
         src/body.cpp
         src/vec3.cpp
         src/simulation.cpp
         src/integrators.cpp
-        src/integrators.hpp
         src/presenter.cpp
+        src/parser.cpp
 )
 
 target_link_libraries(n_body_astro_cpp PRIVATE
