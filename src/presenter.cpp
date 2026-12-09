@@ -17,12 +17,32 @@ Presenter::Presenter(int argc, char** argv) : command(9) {
     this->argv = argv;
 }
 
+void Presenter::set_parameters(char** argv) {
+    set_command(argv[1][0] - '0');
+    set_config_path(argv[2]);
+    set_config_name(argv[3]);
+}
+
+
+void Presenter::set_command(int new_command) {
+    this->command = new_command;
+}
+
+
+void Presenter::set_config_path(char* new_config_path) {
+    this->config_path = static_cast<std::string>(new_config_path);
+}
+
+
+void Presenter::set_config_name(char* new_config_name) {
+    this->config_name = static_cast<std::string>(new_config_name);
+}
 
 int Presenter::draw() {
     std::cout << "Starting visualization.\n";
     try {
         Parser_draw parser(config_path, config_name);
-        parser.read_positions_bin();
+        parser.read_positions_txt();
         QApplication a(argc, argv);
         MainScene2d* scene;
         if (parser.get_dim() == 2) {
@@ -58,10 +78,10 @@ void Presenter::calculate() {
     std::cout << "Calculating: " << config_name << "\n";
     config_path = "cases/" + config_path;
     try {
-        Parser_compute parser = Parser_compute(config_path, config_name);
+        Parser_compute parser(config_path, config_name);
 
-        parser.set_directory_bin();
-        Simulation simulation = Simulation(&parser);
+        parser.set_directory();
+        Simulation simulation(&parser);
         Integrator* integrator;
         if (parser.get_integrator() == "implicit_euler") {
             integrator = new Implicit_Euler(simulation.get_bodies(), parser.get_bodies_number(), parser.get_timestep());
@@ -76,12 +96,11 @@ void Presenter::calculate() {
         auto t1 = std::chrono::high_resolution_clock::now();
         simulation.simulate(integrator, parser);
         auto t2 = std::chrono::high_resolution_clock::now();
-        std::chrono::duration<double, std::milli> ms_double = t2 - t1;
-        std::cout << "Calculation time: " << ms_double.count() / 1000 << " sec\n";
+        auto ms = t2 - t1;
+        std::cout << "Calculation time: " << ms.count() / 1000 << " sec\n";
         std::cout << "Calculations complete. \n";
         delete integrator;
         config_path = parser.get_dir_name();
-        draw();
     }
     catch (const Config_Error& error) {
         std::cerr << "Configuration error: " << error.what() << "\n";
@@ -92,7 +111,7 @@ void Presenter::calculate() {
 }
 
 
-int Presenter::get_command() {
+int Presenter::get_command() const {
     return command;
 }
 

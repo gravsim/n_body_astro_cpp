@@ -35,6 +35,7 @@ void MainScene2d::initializeGL() {
     glClearColor(0.0, 0.0, 0.0, 1.0);
     glEnable(GL_POINT_SMOOTH);
     glEnable(GL_DEPTH_TEST);
+    glDepthFunc(GL_LEQUAL);
 }
 
 
@@ -53,8 +54,8 @@ void MainScene2d::resizeGL(int w, int h) {
 
 void MainScene2d::paintGL() {
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
-    double radius = 5.0;
-    double linewidth = 4.0;
+    double radius = 0.02;
+    double linewidth = 3.0;
     glLineWidth(linewidth);
     glPointSize(linewidth);
     glLoadIdentity();
@@ -63,7 +64,7 @@ void MainScene2d::paintGL() {
     glTranslated(-scene_center.x() - xPos, -scene_center.y() - yPos, -sceneSize);
     for (int body_index = 0; body_index < bodies_number; body_index++) {
         set_color(body_index);
-        drawBall(body_index, radius / zoom);
+        drawBall(body_index, radius * sceneSize / zoom);
         drawLine(body_index);
     }
 }

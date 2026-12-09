@@ -48,13 +48,16 @@ void Simulation::print_bodies() const {
 
 
 void Simulation::simulate(Integrator* integrator, Parser_compute& parser) const {
+    int old_percent = -1;
     for (int step = 0; step < steps; step++) {
         integrator->make_step(bodies);
         if (step % write_steps == 0) {
-            parser.write_positions_bin(bodies);
+            parser.write_positions(bodies);
         }
-        if (step * 100 % steps == 0) {
-            std::cout << "Calculation: " << step * 100 / steps << "%\r";
+        int percent = static_cast<int>(100LL * (step + 1) / steps);
+        if (percent != old_percent) {
+            std::cout << "Calculation: " << percent << "%\r" << std::flush;
+            old_percent = percent;
         }
     }
 }

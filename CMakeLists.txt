@@ -46,6 +46,20 @@ target_link_libraries(n_body_astro_cpp PRIVATE
 
 if(WIN32)
     target_link_libraries(n_body_astro_cpp PRIVATE opengl32)
+    get_target_property(QT_QMAKE_EXECUTABLE Qt6::qmake IMPORTED_LOCATION)
+    get_filename_component(QT_BIN_DIR "${QT_QMAKE_EXECUTABLE}" DIRECTORY)
+    find_program(WINDEPLOYQT_EXECUTABLE
+            windeployqt
+            HINTS "${QT_BIN_DIR}"
+            REQUIRED
+    )
+    add_custom_command(TARGET n_body_astro_cpp POST_BUILD
+            COMMAND "${WINDEPLOYQT_EXECUTABLE}"
+            --compiler-runtime
+            --no-translations
+            --dir "$<TARGET_FILE_DIR:n_body_astro_cpp>"
+            "$<TARGET_FILE:n_body_astro_cpp>"
+    )
 endif()
 
 set_target_properties(n_body_astro_cpp PROPERTIES
