@@ -54,7 +54,6 @@ public:
     ~Parser_draw() override;
 
     Vec3** get_positions() const {return positions;}
-    void read_positions_bin() const;
-    void read_positions_txt() const;
+    void read_positions() const;
 };
 

@@ -1,20 +1,19 @@
 #pragma once
 #include "body.hpp"
-#include "yaml-cpp/yaml.h"
 
 
 class Error: public std::exception {
 protected:
     const char* message;
 public:
-    Error(const char* msg);
+    explicit Error(const char* msg);
     const char* what() const noexcept override;
 };
 
 
 class Config_Error: public Error {
 public:
-    Config_Error(const char* msg);
+    explicit Config_Error(const char* msg);
     const char* what() const noexcept override;
 };
 

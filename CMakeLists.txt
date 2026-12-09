@@ -5,7 +5,7 @@ set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
-list(APPEND CMAKE_PREFIX_PATH "C:/Qt/6.12.1/mingw_64")
+
 find_package(Qt6 6.5 REQUIRED COMPONENTS Core Widgets OpenGL)
 qt_standard_project_setup()
 

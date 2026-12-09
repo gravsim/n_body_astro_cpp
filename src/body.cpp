@@ -63,7 +63,7 @@ Vec3 get_force(Body& body1, Body& body2) {
 }
 
 
-Vec3 get_force_pos(const Vec3& position1, const Vec3& position2) {
+Vec3 get_inv_distance2(const Vec3& position1, const Vec3& position2) {
     Vec3 distance = position2 - position1;
     return distance.normalized() / distance.get_norm_squared();
 }

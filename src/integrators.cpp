@@ -71,7 +71,7 @@ void RK2::make_step(Body* bodies) {
     }
     for (int i = 0; i < this->bodies_number; i++) {
         for (int j = 0; j < i; j++) {
-            Vec3 force = get_force_pos(half_positions[i], half_positions[j]);
+            Vec3 force = get_inv_distance2(half_positions[i], half_positions[j]);
             half_velocities[i] += force * bodies[j].get_force_parameter() * this->timestep / 2;
             half_velocities[j] -= force * bodies[i].get_force_parameter() * this->timestep / 2;
         }
@@ -81,7 +81,7 @@ void RK2::make_step(Body* bodies) {
     }
     for (int i = 0; i < this->bodies_number; i++) {
         for (int j = 0; j < i; j++) {
-            Vec3 force = get_force_pos(half_positions[i], half_positions[j]);
+            Vec3 force = get_inv_distance2(half_positions[i], half_positions[j]);
             bodies[i].add_velocity(force * bodies[j].get_force_parameter() * this->timestep);
             bodies[j].add_velocity(-force * bodies[i].get_force_parameter() * this->timestep);
         }
@@ -97,7 +97,7 @@ Verlet::Verlet(Body* bodies, int bodies_number, double timestep): Integrator(bod
     this->accelerations = new Vec3[bodies_number];
     for (int i = 0; i < bodies_number; i++) {
         for (int j = 0; j < i; j++) {
-            Vec3 force = get_force_pos(bodies[i].get_position(), bodies[j].get_position());
+            Vec3 force = get_inv_distance2(bodies[i].get_position(), bodies[j].get_position());
             accelerations[i] += force * bodies[j].get_force_parameter();
             accelerations[j] -= force * bodies[i].get_force_parameter();
         }
@@ -122,7 +122,7 @@ void Verlet::make_step(Body* bodies) {
     }
     for (int i = 0; i < this->bodies_number; i++) {
         for (int j = 0; j < i; j++) {
-            Vec3 force = get_force_pos(bodies[i].get_position(), bodies[j].get_position());
+            Vec3 force = get_inv_distance2(bodies[i].get_position(), bodies[j].get_position());
             accelerations[i] += force * bodies[j].get_force_parameter();
             accelerations[j] -= force * bodies[i].get_force_parameter();
         }

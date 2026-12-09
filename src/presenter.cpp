@@ -17,6 +17,7 @@ Presenter::Presenter(int argc, char** argv) : command(9) {
     this->argv = argv;
 }
 
+
 void Presenter::set_parameters(char** argv) {
     set_command(argv[1][0] - '0');
     set_config_path(argv[2]);
@@ -42,8 +43,7 @@ int Presenter::draw() {
     std::cout << "Starting visualization.\n";
     try {
         Parser_draw parser(config_path, config_name);
-        parser.read_positions_txt();
-        QApplication a(argc, argv);
+        parser.read_positions();
         MainScene2d* scene;
         if (parser.get_dim() == 2) {
             scene = new MainScene2d(
@@ -64,8 +64,7 @@ int Presenter::draw() {
         }
         scene->resize(1280, 720);
         scene->show();
-        int result = QApplication::exec();
-        return result;
+        return QApplication::exec();
     }
     catch (const Config_Error& error) {
         std::cerr << "Configuration error: " << error.what() << "\n";
@@ -79,7 +78,6 @@ void Presenter::calculate() {
     config_path = "cases/" + config_path;
     try {
         Parser_compute parser(config_path, config_name);
-
         parser.set_directory();
         Simulation simulation(&parser);
         Integrator* integrator;
@@ -123,5 +121,8 @@ void Presenter::read_command() {
 
 
 void Presenter::read_config_path() {
-    std::cin >> config_path >> config_name;
+    std:: cout << "Enter configuration path: ";
+    std::cin >> config_path;
+    std:: cout << "Enter configuration name: ";
+    std::cin >> config_name;
 }

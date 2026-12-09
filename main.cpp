@@ -25,7 +25,6 @@ int main(int argc, char** argv) {
             system("pause");
         }
     } else {
-        presenter.set_parameters(argv);
         switch (presenter.get_command()) {
             case 1:
                 presenter.calculate();
