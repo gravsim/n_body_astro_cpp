@@ -22,7 +22,7 @@ public:
     void set_body(int body_index, const Body& body) const;
     void simulate();
     void print_bodies() const;
-    virtual void make_step(Body* bodies) = 0;
+    virtual void make_step() = 0;
 };
 
 
@@ -32,14 +32,14 @@ protected:
 public:
     explicit Euler(Parser_compute* parser);
     ~Euler() override;
-    void make_step(Body* bodies) override;
+    void make_step() override;
 };
 
 
-class Implicit_Euler: public Integrator {
+class Half_Implicit_Euler: public Integrator {
 public:
-    explicit Implicit_Euler(Parser_compute* parser);
-    void make_step(Body* bodies) override;
+    explicit Half_Implicit_Euler(Parser_compute* parser);
+    void make_step() override;
 };
 
 
@@ -50,7 +50,7 @@ protected:
 public:
     explicit RK2(Parser_compute* parser);
     ~RK2() override;
-    void make_step(Body* bodies) override;
+    void make_step() override;
 };
 
 
@@ -61,5 +61,5 @@ protected:
 public:
     explicit Verlet(Parser_compute* parser);
     ~Verlet() override;
-    void make_step(Body* bodies) override;
+    void make_step() override;
 };

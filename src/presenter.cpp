@@ -81,7 +81,7 @@ void Presenter::calculate() {
         parser.set_directory();
         Integrator* integrator;
         if (parser.get_integrator() == "implicit_euler") {
-            integrator = new Implicit_Euler(&parser);
+            integrator = new Half_Implicit_Euler(&parser);
         } else if (parser.get_integrator() == "rk2") {
             integrator = new RK2(&parser);
         } else if (parser.get_integrator() == "verlet") {

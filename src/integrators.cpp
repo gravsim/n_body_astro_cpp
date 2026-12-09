@@ -50,7 +50,7 @@ void Integrator::print_bodies() const {
 void Integrator::simulate() {
     int old_percent = -1;
     for (int step = 0; step < steps; step++) {
-        make_step(bodies);
+        make_step();
         if (step % write_steps == 0) {
             parser->write_positions(bodies);
         }
@@ -73,7 +73,7 @@ Euler::~Euler() {
 }
 
 
-void Euler::make_step(Body* bodies) {
+void Euler::make_step() {
     for (int i = 0; i < this->bodies_number; i++) {
         accelerations[i] = Vec3();
     }
@@ -91,10 +91,10 @@ void Euler::make_step(Body* bodies) {
 }
 
 
-Implicit_Euler::Implicit_Euler(Parser_compute* parser): Integrator(parser) {}
+Half_Implicit_Euler::Half_Implicit_Euler(Parser_compute* parser): Integrator(parser) {}
 
 
-void Implicit_Euler::make_step(Body* bodies) {
+void Half_Implicit_Euler::make_step() {
     for (int i = 0; i < this->bodies_number; i++) {
         for (int j = 0; j < i; j++) {
             Vec3 force = get_force(bodies[i], bodies[j]);
@@ -120,7 +120,7 @@ RK2::~RK2() {
 }
 
 
-void RK2::make_step(Body* bodies) {
+void RK2::make_step() {
     for (int i = 0; i < this->bodies_number; i++) {
         half_positions[i] = bodies[i].get_position();
         half_velocities[i] = bodies[i].get_velocity();
@@ -172,7 +172,7 @@ Verlet::~Verlet() {
 }
 
 
-void Verlet::make_step(Body* bodies) {
+void Verlet::make_step() {
     for (int i = 0; i < this->bodies_number; i++) {
         accelerations[i] = Vec3();
     }

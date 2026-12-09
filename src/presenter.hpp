@@ -3,8 +3,8 @@
 
 class Presenter {
 private:
-    int argc;
     int command;
+    int argc;
     char** argv;
     std::string config_path;
     std::string config_name;
