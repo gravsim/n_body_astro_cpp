@@ -2,12 +2,68 @@
 #include "integrators.hpp"
 
 
-Integrator::Integrator(Body* bodies, int bodies_number, double timestep):
-    bodies_number(bodies_number),
-    timestep(timestep) {}
+Integrator::Integrator(Parser_compute* parser):
+    bodies_number(parser->get_bodies_number()),
+    G(parser->get_G()),
+    end_time(parser->get_end_time()),
+    write_period(parser->get_write_period()),
+    timestep(parser->get_timestep()),
+    steps(static_cast<int>(end_time / timestep)),
+    write_steps(static_cast<int>(write_period / timestep)),
+    parser(parser)
+{
+    this->bodies = new Body[bodies_number];
+    set_bodies();
+}
 
 
-Euler::Euler(Body* bodies, int bodies_number, double timestep): Integrator(bodies, bodies_number, timestep) {
+
+Integrator::~Integrator() {
+    delete[] bodies;
+}
+
+
+Body *Integrator::get_bodies() const {
+    return bodies;
+}
+
+
+void Integrator::set_bodies() const {
+    for (int body_index = 0; body_index < bodies_number; body_index++) {
+        set_body(body_index, parser->create_body(body_index));
+    }
+}
+
+
+void Integrator::set_body(int body_index, const Body& body) const {
+    bodies[body_index] = body;
+}
+
+
+void Integrator::print_bodies() const {
+    for (int i = 0; i < bodies_number; i++) {
+        std::cout << bodies[i] << "\n";
+    }
+}
+
+
+void Integrator::simulate() {
+    int old_percent = -1;
+    for (int step = 0; step < steps; step++) {
+        make_step(bodies);
+        if (step % write_steps == 0) {
+            parser->write_positions(bodies);
+        }
+        int percent = static_cast<int>(100LL * (step + 1) / steps);
+        if (percent != old_percent) {
+            std::cout << "Calculation: " << percent << "%\r" << std::flush;
+            old_percent = percent;
+        }
+    }
+}
+
+
+Euler::Euler(Parser_compute* parser): Integrator(parser) {
     this->accelerations = new Vec3[bodies_number];
 }
 
@@ -35,7 +91,7 @@ void Euler::make_step(Body* bodies) {
 }
 
 
-Implicit_Euler::Implicit_Euler(Body* bodies, int bodies_number, double timestep): Integrator(bodies, bodies_number, timestep) {}
+Implicit_Euler::Implicit_Euler(Parser_compute* parser): Integrator(parser) {}
 
 
 void Implicit_Euler::make_step(Body* bodies) {
@@ -52,7 +108,7 @@ void Implicit_Euler::make_step(Body* bodies) {
 }
 
 
-RK2::RK2(Body* bodies, int bodies_number, double timestep): Integrator(bodies, bodies_number, timestep) {
+RK2::RK2(Parser_compute* parser): Integrator(parser) {
     this->half_positions = new Vec3[bodies_number];
     this->half_velocities = new Vec3[bodies_number];
 }
@@ -92,7 +148,7 @@ void RK2::make_step(Body* bodies) {
 }
 
 
-Verlet::Verlet(Body* bodies, int bodies_number, double timestep): Integrator(bodies, bodies_number, timestep) {
+Verlet::Verlet(Parser_compute* parser): Integrator(parser) {
     this->old_positions = new Vec3[bodies_number];
     this->accelerations = new Vec3[bodies_number];
     for (int i = 0; i < bodies_number; i++) {

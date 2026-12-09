@@ -31,7 +31,6 @@ qt_add_executable(n_body_astro_cpp
         src/error.cpp
         src/body.cpp
         src/vec3.cpp
-        src/simulation.cpp
         src/integrators.cpp
         src/presenter.cpp
         src/parser.cpp

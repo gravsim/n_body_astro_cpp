@@ -1,5 +1,5 @@
 
-#include "simulation.hpp"
+#include "integrators.hpp"
 #include "mainscene2d.hpp"
 #include "mainscene3d.hpp"
 
@@ -79,20 +79,19 @@ void Presenter::calculate() {
     try {
         Parser_compute parser(config_path, config_name);
         parser.set_directory();
-        Simulation simulation(&parser);
         Integrator* integrator;
         if (parser.get_integrator() == "implicit_euler") {
-            integrator = new Implicit_Euler(simulation.get_bodies(), parser.get_bodies_number(), parser.get_timestep());
+            integrator = new Implicit_Euler(&parser);
         } else if (parser.get_integrator() == "rk2") {
-            integrator = new RK2(simulation.get_bodies(), parser.get_bodies_number(), parser.get_timestep());
+            integrator = new RK2(&parser);
         } else if (parser.get_integrator() == "verlet") {
-            integrator = new Verlet(simulation.get_bodies(), parser.get_bodies_number(), parser.get_timestep());
+            integrator = new Verlet(&parser);
         } else {
-            integrator = new Euler(simulation.get_bodies(), parser.get_bodies_number(), parser.get_timestep());
+            integrator = new Euler(&parser);
         }
         std::cout << "Calculations started.\n";
         auto t1 = std::chrono::high_resolution_clock::now();
-        simulation.simulate(integrator, parser);
+        integrator->simulate();
         auto t2 = std::chrono::high_resolution_clock::now();
         auto ms = t2 - t1;
         std::cout << "Calculation time: " << ms.count() / 1000 << " sec\n";
