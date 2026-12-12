@@ -9,6 +9,9 @@ int main(int argc, char** argv) {
         while (presenter.get_command() != 0) {
             presenter.read_command();
             switch (presenter.get_command()) {
+                case 0:
+                    std::cout << "Available commands: \n 0 - exit \n 1 - calculate \n 2 - draw\n 9 - help\n";
+                    break;
                 case 1:
                     presenter.read_config_path();
                     presenter.calculate();
@@ -19,10 +22,8 @@ int main(int argc, char** argv) {
                     presenter.draw();
                     break;
                 default:
-                    std::cout << "Available commands: \n 0 - exit \n 1 - calculate \n 2 - draw\n 9 - help\n";
                     break;
             }
-            system("pause");
         }
     } else {
         switch (presenter.get_command()) {

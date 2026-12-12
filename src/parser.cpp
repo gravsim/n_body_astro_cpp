@@ -174,27 +174,6 @@ Parser_draw::~Parser_draw() {
 void Parser_draw::read_positions() const {
     switch (file_mode) {
         case 0: {
-            std::ifstream file(config_path + "/body_positions.bin", std::ios::binary);
-            for (int i = 0; i < get_write_steps(); i++) {
-                for (int body_index = 0; body_index < get_bodies_number(); body_index++) {
-                    if (get_dim() == 2) {
-                        double position[2];
-                        file.read(reinterpret_cast<char*>(position), sizeof position);
-                        positions[body_index][i].set_x(position[0]);
-                        positions[body_index][i].set_y(position[1]);
-                    } else {
-                        double position[3];
-                        file.read(reinterpret_cast<char*>(position), sizeof position);
-                        positions[body_index][i].set_x(position[0]);
-                        positions[body_index][i].set_y(position[1]);
-                        positions[body_index][i].set_z(position[2]);
-                    }
-                }
-            }
-            file.close();
-            break;
-            }
-        case 1: {
             double x;
             double y;
             double z;
@@ -210,6 +189,27 @@ void Parser_draw::read_positions() const {
                         positions[body_index][i].set_x(x);
                         positions[body_index][i].set_y(y);
                         positions[body_index][i].set_z(z);
+                    }
+                }
+            }
+            file.close();
+            break;
+            }
+        case 1: {
+            std::ifstream file(config_path + "/body_positions.bin", std::ios::binary);
+            for (int i = 0; i < get_write_steps(); i++) {
+                for (int body_index = 0; body_index < get_bodies_number(); body_index++) {
+                    if (get_dim() == 2) {
+                        double position[2];
+                        file.read(reinterpret_cast<char*>(position), sizeof position);
+                        positions[body_index][i].set_x(position[0]);
+                        positions[body_index][i].set_y(position[1]);
+                    } else {
+                        double position[3];
+                        file.read(reinterpret_cast<char*>(position), sizeof position);
+                        positions[body_index][i].set_x(position[0]);
+                        positions[body_index][i].set_y(position[1]);
+                        positions[body_index][i].set_z(position[2]);
                     }
                 }
             }

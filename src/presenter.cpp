@@ -15,6 +15,9 @@
 Presenter::Presenter(int argc, char** argv) : command(9) {
     this->argc = argc;
     this->argv = argv;
+    if (argc >= 4) {
+        set_parameters(argv);
+    }
 }
 
 
@@ -39,9 +42,11 @@ void Presenter::set_config_name(char* new_config_name) {
     this->config_name = static_cast<std::string>(new_config_name);
 }
 
+
 int Presenter::draw() {
     std::cout << "Starting visualization.\n";
     try {
+        QApplication app(argc, argv);
         Parser_draw parser(config_path, config_name);
         parser.read_positions();
         MainScene2d* scene;
@@ -93,7 +98,7 @@ void Presenter::calculate() {
         auto t1 = std::chrono::high_resolution_clock::now();
         integrator->simulate();
         auto t2 = std::chrono::high_resolution_clock::now();
-        auto ms = t2 - t1;
+        std::chrono::duration<double, std::milli> ms = t2 - t1;
         std::cout << "Calculation time: " << ms.count() / 1000 << " sec\n";
         std::cout << "Calculations complete. \n";
         delete integrator;
