@@ -1,4 +1,5 @@
 #pragma once
+#include <iostream>
 #include "body.hpp"
 #include "yaml-cpp/yaml.h"
 
@@ -26,8 +27,10 @@ public:
     int get_write_steps() const;
     int get_draw_every() const;
     std::string get_integrator() const;
-    YAML::Node get_bodies_config();
-    Body create_body(int body_index);
+    YAML::Node get_bodies_config() const;
+    Body create_body(int body_index) const;
+    double get_circle_radius() const;
+    double get_full_velocity() const;
 };
 
 

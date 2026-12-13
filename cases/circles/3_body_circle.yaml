@@ -1,30 +1,31 @@
 case_settings:
-  integrator: 'euler' # 'euler' | 'body' | 'zero_gravity' | 'billiard'
-  acceleration_model: 'einsum' # 'einsum' | 'numexpr' | 'cycles'
-
+  integrator: "euler"
+  acceleration_model: einsum
   gravitational_constant: 6.67e-11
   enable_3d: false
-  end_time: 25000000
+  end_time: 5000000
   write_period: 1000
-  custom_time_step: 10
+  custom_time_step: 20
   draw_every: 5
   bodies_number: 3
-  radius: 1
-  body_mass: 1
 
+  circle_radius: 1
+  body_mass: 1
+  body_radius: 1
   calculate_barycenter: false
   barycenter_reference_frame: false
   calculate_energy: false
   calculate_da_a_ratio: false
   softening: 0
   save_acceleration_matrix: false
-  elasticity: 1
+  elasticity: -1
+  full_velocity: 6.205583208284942e-06
 bodies:
   body0:
     english_name: Body 1
     russian_name: Тело 1
     mass: 1
-    radius: 0.1
+    radius: 1
     position:
     - 1.0
     - 0.0
@@ -37,7 +38,7 @@ bodies:
     english_name: Body 2
     russian_name: Тело 2
     mass: 1
-    radius: 0.1
+    radius: 1
     position:
     - -0.4999999999999998
     - 0.8660254037844387
@@ -50,7 +51,7 @@ bodies:
     english_name: Body 3
     russian_name: Тело 3
     mass: 1
-    radius: 0.1
+    radius: 1
     position:
     - -0.5000000000000004
     - -0.8660254037844385

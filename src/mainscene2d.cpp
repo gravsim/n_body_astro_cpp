@@ -81,12 +81,12 @@ void MainScene2d::set_color(int body_index) {
 
 void MainScene2d::drawLine(int body_index) {
     glBegin(GL_LINE_STRIP);
-    for (int i = 0; i < step; i++) {
+    for (int i = 0; i <= step; i++) {
         glVertex3d(positions[body_index][i].x(), positions[body_index][i].y(), 0);
     }
     glEnd();
     glBegin(GL_POINTS);
-    for (int i = 0; i < step; i++) {
+    for (int i = 0; i <= step; i++) {
         glVertex3d(positions[body_index][i].x(), positions[body_index][i].y(), 0);
     }
     glEnd();

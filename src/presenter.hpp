@@ -1,5 +1,6 @@
 #pragma once
 #include <iostream>
+#include "parser.hpp"
 
 class Presenter {
 private:
@@ -19,4 +20,5 @@ public:
     void set_config_name(char* new_config_name);
     void read_command();
     void read_config_path();
+    void print_config_info(Parser& parser) const;
 };

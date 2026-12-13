@@ -14,6 +14,8 @@ protected:
     const int write_steps;
     Body* bodies;
     Parser_compute* parser;
+    double local_error;
+    double error;
 public:
     explicit Integrator(Parser_compute* parser);
     virtual ~Integrator();
@@ -23,6 +25,7 @@ public:
     void simulate();
     void print_bodies() const;
     virtual void make_step() = 0;
+    void update_error(int step);
 };
 
 
@@ -36,9 +39,9 @@ public:
 };
 
 
-class Half_Implicit_Euler: public Integrator {
+class Semi_Implicit_Euler: public Integrator {
 public:
-    explicit Half_Implicit_Euler(Parser_compute* parser);
+    explicit Semi_Implicit_Euler(Parser_compute* parser);
     void make_step() override;
 };
 

@@ -77,6 +77,14 @@ int Presenter::draw() {
     }
 }
 
+void Presenter::print_config_info(Parser& parser) const {
+    std::cout << "  Config parameters:"
+    << "\n-Timestep: " <<  parser.get_timestep()
+    << "\n-End_time: " <<  parser.get_end_time()
+    <<  "\n-Bodies number: " <<  parser.get_bodies_number()
+    << "\n-Write period: " <<  parser.get_write_period();
+}
+
 
 void Presenter::calculate() {
     std::cout << "Calculating: " << config_name << "\n";
@@ -85,8 +93,8 @@ void Presenter::calculate() {
         Parser_compute parser(config_path, config_name);
         parser.set_directory();
         Integrator* integrator;
-        if (parser.get_integrator() == "implicit_euler") {
-            integrator = new Half_Implicit_Euler(&parser);
+        if (parser.get_integrator() == "semi_implicit_euler") {
+            integrator = new Semi_Implicit_Euler(&parser);
         } else if (parser.get_integrator() == "rk2") {
             integrator = new RK2(&parser);
         } else if (parser.get_integrator() == "verlet") {
@@ -94,7 +102,8 @@ void Presenter::calculate() {
         } else {
             integrator = new Euler(&parser);
         }
-        std::cout << "Calculations started.\n";
+        print_config_info(parser);
+        std::cout << "\nCalculations started.\n";
         auto t1 = std::chrono::high_resolution_clock::now();
         integrator->simulate();
         auto t2 = std::chrono::high_resolution_clock::now();

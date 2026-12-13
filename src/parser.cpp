@@ -20,7 +20,7 @@ bool Parser::get_enable_3d() const {return case_settings["enable_3d"].as<bool>()
 unsigned int Parser::get_dim() const {return case_settings["enable_3d"].as<bool>() ? 3 : 2;}
 double Parser::get_timestep() const {return case_settings["custom_time_step"].as<double>();}
 std::string Parser::get_integrator() const {return case_settings["integrator"].as<std::string>();}
-YAML::Node Parser::get_bodies_config() {return bodies_config;}
+YAML::Node Parser::get_bodies_config() const {return bodies_config;}
 
 
 int Parser::get_bodies_number() const {
@@ -54,6 +54,27 @@ int Parser::get_write_steps() const {
     return case_settings["end_time"].as<int>() / case_settings["write_period"].as<int>();
 }
 
+
+double Parser::get_circle_radius() const {
+    try {
+        return case_settings["circle_radius"].as<double>();
+    }
+    catch (YAML::InvalidNode&) {
+        return 0;
+    }
+}
+
+
+double Parser::get_full_velocity() const {
+    try {
+        return case_settings["full_velocity"].as<double>();
+    }
+    catch (YAML::InvalidNode&) {
+        return 0;
+    }
+}
+
+
 int Parser::get_draw_every() const {
     int draw_every = case_settings["draw_every"].as<int>();
     if (draw_every <= 0) {
@@ -63,11 +84,10 @@ int Parser::get_draw_every() const {
 }
 
 
-
 Parser::~Parser() = default;
 
 
-Body Parser::create_body(int body_index) {
+Body Parser::create_body(int body_index) const {
     YAML::Node body_node = get_bodies_config()["body" + std::to_string(body_index)];
     Vec3 position;
     Vec3 velocity;

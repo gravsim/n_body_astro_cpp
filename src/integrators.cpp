@@ -10,7 +10,9 @@ Integrator::Integrator(Parser_compute* parser):
     timestep(parser->get_timestep()),
     steps(static_cast<int>(end_time / timestep)),
     write_steps(static_cast<int>(write_period / timestep)),
-    parser(parser)
+    parser(parser),
+    local_error(0),
+    error(0)
 {
     this->bodies = new Body[bodies_number];
     set_bodies();
@@ -50,17 +52,36 @@ void Integrator::print_bodies() const {
 void Integrator::simulate() {
     int old_percent = -1;
     for (int step = 0; step < steps; step++) {
+        if (!double_equal(parser->get_full_velocity(), 0)) {
+            update_error(step);
+        }
         make_step();
         if (step % write_steps == 0) {
             parser->write_positions(bodies);
         }
         int percent = static_cast<int>(100LL * (step + 1) / steps);
         if (percent != old_percent) {
-            std::cout << "Calculation: " << percent << "%\r" << std::flush;
+            if (!double_equal(parser->get_full_velocity(), 0)) {
+                std::cout << "Calculation: " << percent << "%, Local error: " << local_error << "m, Error: " << error << "m"
+            << std::string(30, ' ') << " \r" << std::flush;
+            } else {
+                std::cout << "Calculation: " << percent << "%\r" << std::flush;
+            }
             old_percent = percent;
         }
     }
 }
+
+
+void Integrator::update_error(int step) {
+    double v = parser->get_full_velocity();
+    double R = parser->get_circle_radius();
+    double t = step * timestep;
+    Vec3 pos = Vec3(R * std::cos(v * t / R), R * std::sin(v * t / R), 0);
+    local_error = (bodies[0].get_position() - pos).get_norm();
+    error += local_error;
+}
+
 
 
 Euler::Euler(Parser_compute* parser): Integrator(parser) {
@@ -91,10 +112,10 @@ void Euler::make_step() {
 }
 
 
-Half_Implicit_Euler::Half_Implicit_Euler(Parser_compute* parser): Integrator(parser) {}
+Semi_Implicit_Euler::Semi_Implicit_Euler(Parser_compute* parser): Integrator(parser) {}
 
 
-void Half_Implicit_Euler::make_step() {
+void Semi_Implicit_Euler::make_step() {
     for (int i = 0; i < this->bodies_number; i++) {
         for (int j = 0; j < i; j++) {
             Vec3 force = get_force(bodies[i], bodies[j]);
