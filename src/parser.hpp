@@ -12,10 +12,11 @@ protected:
     YAML::Node config;
     YAML::Node case_settings;
     YAML::Node bodies_config;
-public:
+    static Parser* parser;
     explicit Parser(std::string& config_path, std::string& config_name, int file_mode);
     virtual ~Parser();
-
+public:
+    static Parser* get_instance(std::string& config_path, std::string& config_name, int file_mode);
     int get_file_mode() const;
     int get_bodies_number() const;
     double get_G() const;
@@ -38,8 +39,10 @@ class Parser_compute: public Parser {
 protected:
     std::string dir_name;
     std::ofstream* outfile;
-public:
+    static Parser_compute* parser_compute;
     explicit Parser_compute(std::string& config_path, std::string& config_name);
+public:
+    static Parser_compute* get_instance(std::string& config_path, std::string& config_name);
     ~Parser_compute() override;
     void set_directory();
     void write_positions(Body* bodies) const;
@@ -52,8 +55,10 @@ public:
 class Parser_draw: public Parser {
 protected:
     Vec3** positions;
+    static Parser_draw* parser_draw;
+    explicit Parser_draw(std::string& config_path, std::string& config_name, int file_mode);
 public:
-    explicit Parser_draw(std::string& config_path, std::string& config_name);
+    static Parser_draw* get_instance(std::string& config_path, std::string& config_name);
     ~Parser_draw() override;
 
     Vec3** get_positions() const {return positions;}

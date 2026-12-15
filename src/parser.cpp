@@ -14,6 +14,15 @@ Parser::Parser(std::string& config_path, std::string& config_name, int file_mode
     this->bodies_config = config["bodies"];
 }
 
+
+Parser* Parser::get_instance(std::string& config_path, std::string& config_name, int file_mode = 1) {
+    if (parser == nullptr) {
+        parser = new Parser(config_path, config_name, file_mode);
+    }
+    return parser;
+}
+
+
 int Parser::get_file_mode() const {return file_mode;}
 double Parser::get_G() const {return case_settings["gravitational_constant"].as<double>();}
 bool Parser::get_enable_3d() const {return case_settings["enable_3d"].as<bool>();}
@@ -118,6 +127,14 @@ Parser_compute::Parser_compute(std::string& config_path, std::string& config_nam
 }
 
 
+Parser_compute* Parser_compute::get_instance(std::string& config_path, std::string& config_name) {
+    if (parser_compute == nullptr) {
+        parser_compute = new Parser_compute(config_path, config_name);
+    }
+    return parser_compute;
+}
+
+
 Parser_compute::~Parser_compute() {
     if (outfile != nullptr) {
         outfile->close();
@@ -175,12 +192,21 @@ void Parser_compute::write_positions(Body* bodies) const {
 }
 
 
-Parser_draw::Parser_draw(std::string& config_path, std::string& config_name): Parser(config_path, config_name) {
+Parser_draw::Parser_draw(std::string& config_path, std::string& config_name, int file_mode = 1): Parser(config_path, config_name, file_mode) {
     positions = new Vec3*[get_bodies_number()];
     for (int i = 0; i < get_bodies_number(); i++) {
         positions[i] = new Vec3[get_write_steps()];
     }
 }
+
+
+Parser_draw* Parser_draw::get_instance(std::string& config_path, std::string& config_name) {
+    if (parser_draw == nullptr) {
+        parser_draw = new Parser_draw(config_path, config_name);
+    }
+    return parser_draw;
+}
+
 
 
 Parser_draw::~Parser_draw() {
@@ -241,3 +267,7 @@ void Parser_draw::read_positions() const {
     }
 
 }
+
+Parser* Parser::parser = nullptr;
+Parser_draw* Parser_draw::parser_draw = nullptr;
+Parser_compute* Parser_compute::parser_compute = nullptr;

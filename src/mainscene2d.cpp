@@ -32,7 +32,7 @@ MainScene2d::MainScene2d(int dim, int new_bodies_number, int new_steps, int draw
 
 
 void MainScene2d::initializeGL() {
-    glClearColor(0.0, 0.0, 0.0, 1.0);
+    glClearColor(1.0, 1.0, 1.0, 1.0);
     glEnable(GL_POINT_SMOOTH);
     glEnable(GL_DEPTH_TEST);
 }
@@ -74,7 +74,7 @@ void MainScene2d::set_color(int body_index) {
     if (bodies_number <= 4) {
         glColor3fv(colors[body_index]);
     } else {
-        glColor3f(1.0, 1.0, 1.0);
+        glColor3f(0.0, 0.0, 0.0);
     }
 }
 

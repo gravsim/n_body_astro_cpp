@@ -1,11 +1,11 @@
 case_settings:
-  integrator: "implicit_euler"
+  integrator: "semi_implicit_euler"
   acceleration_model: "einsum"
   gravitational_constant: 6.67e-11
   enable_3d: false
   end_time: 16000000
   write_period: 50
-  custom_time_step: 0.001
+  custom_time_step: 0.1
   draw_every: 50
 
   bodies_number: 3

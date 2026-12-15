@@ -6,7 +6,7 @@ case_settings:
   enable_3d: true
   end_time: 189216000
   write_period: 10000
-  custom_time_step: 1
+  custom_time_step: 100
   draw_every: 20
   bodies_number: 12
 

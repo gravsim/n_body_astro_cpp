@@ -2,6 +2,8 @@
 #include <iostream>
 #include "parser.hpp"
 
+
+
 class Presenter {
 private:
     int command;
@@ -9,8 +11,10 @@ private:
     char** argv;
     std::string config_path;
     std::string config_name;
-public:
     Presenter(int argc, char**argv);
+    static Presenter* ptr;
+public:
+    static Presenter* get_instance(int argc, char**argv);
     int draw();
     void calculate();
     int get_command() const;
@@ -22,3 +26,5 @@ public:
     void read_config_path();
     void print_config_info(Parser& parser) const;
 };
+
+

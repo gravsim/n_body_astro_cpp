@@ -7,7 +7,6 @@
 #include <filesystem>
 #include <QApplication>
 
-#include "error.hpp"
 #include "presenter.hpp"
 #include "parser.hpp"
 
@@ -18,6 +17,14 @@ Presenter::Presenter(int argc, char** argv) : command(9) {
     if (argc >= 4) {
         set_parameters(argv);
     }
+}
+
+
+Presenter* Presenter::get_instance(int argc, char**argv) {
+    if (ptr == nullptr) {
+        ptr = new Presenter(argc, argv);
+    }
+    return ptr;
 }
 
 
@@ -45,36 +52,30 @@ void Presenter::set_config_name(char* new_config_name) {
 
 int Presenter::draw() {
     std::cout << "Starting visualization.\n";
-    try {
-        QApplication app(argc, argv);
-        Parser_draw parser(config_path, config_name);
-        parser.read_positions();
-        MainScene2d* scene;
-        if (parser.get_dim() == 2) {
-            scene = new MainScene2d(
-                parser.get_dim(),
-                parser.get_bodies_number(),
-                parser.get_write_steps(),
-                parser.get_draw_every(),
-                parser.get_positions()
-                );
-        } else {
-            scene = new MainScene3d(
-                parser.get_dim(),
-                parser.get_bodies_number(),
-                parser.get_write_steps(),
-                parser.get_draw_every(),
-                parser.get_positions()
-                );
-        }
-        scene->resize(1280, 720);
-        scene->show();
-        return QApplication::exec();
+    QApplication app(argc, argv);
+    Parser_draw* parser = Parser_draw::get_instance(config_path, config_name);
+    parser->read_positions();
+    MainScene2d* scene;
+    if (parser->get_dim() == 2) {
+        scene = new MainScene2d(
+            parser->get_dim(),
+            parser->get_bodies_number(),
+            parser->get_write_steps(),
+            parser->get_draw_every(),
+            parser->get_positions()
+            );
+    } else {
+        scene = new MainScene3d(
+            parser->get_dim(),
+            parser->get_bodies_number(),
+            parser->get_write_steps(),
+            parser->get_draw_every(),
+            parser->get_positions()
+            );
     }
-    catch (const Config_Error& error) {
-        std::cerr << "Configuration error: " << error.what() << "\n";
-        return 0;
-    }
+    scene->resize(1280, 720);
+    scene->show();
+    return QApplication::exec();
 }
 
 void Presenter::print_config_info(Parser& parser) const {
@@ -89,36 +90,28 @@ void Presenter::print_config_info(Parser& parser) const {
 void Presenter::calculate() {
     std::cout << "Calculating: " << config_name << "\n";
     config_path = "cases/" + config_path;
-    try {
-        Parser_compute parser(config_path, config_name);
-        parser.set_directory();
-        Integrator* integrator;
-        if (parser.get_integrator() == "semi_implicit_euler") {
-            integrator = new Semi_Implicit_Euler(&parser);
-        } else if (parser.get_integrator() == "rk2") {
-            integrator = new RK2(&parser);
-        } else if (parser.get_integrator() == "verlet") {
-            integrator = new Verlet(&parser);
-        } else {
-            integrator = new Euler(&parser);
-        }
-        print_config_info(parser);
-        std::cout << "\nCalculations started.\n";
-        auto t1 = std::chrono::high_resolution_clock::now();
-        integrator->simulate();
-        auto t2 = std::chrono::high_resolution_clock::now();
-        std::chrono::duration<double, std::milli> ms = t2 - t1;
-        std::cout << "Calculation time: " << ms.count() / 1000 << " sec\n";
-        std::cout << "Calculations complete. \n";
-        delete integrator;
-        config_path = parser.get_dir_name();
+    Parser_compute* parser = Parser_compute::get_instance(config_path, config_name);
+    parser->set_directory();
+    Integrator* integrator;
+    if (parser->get_integrator() == "semi_implicit_euler") {
+        integrator = new Semi_Implicit_Euler(parser);
+    } else if (parser->get_integrator() == "rk2") {
+        integrator = new RK2(parser);
+    } else if (parser->get_integrator() == "verlet") {
+        integrator = new Verlet(parser);
+    } else {
+        integrator = new Euler(parser);
     }
-    catch (const Config_Error& error) {
-        std::cerr << "Configuration error: " << error.what() << "\n";
-    }
-    catch (const Calculation_error& error) {
-        std::cerr << "Calculation error: " << error.what() << " in operation " << error.get_operation()  << "\n";
-    }
+    print_config_info(*parser);
+    std::cout << "\nCalculations started.\n";
+    auto t1 = std::chrono::high_resolution_clock::now();
+    integrator->simulate();
+    auto t2 = std::chrono::high_resolution_clock::now();
+    std::chrono::duration<double, std::milli> ms = t2 - t1;
+    std::cout << "Calculation time: " << ms.count() / 1000 << " sec\n";
+    std::cout << "Calculations complete. \n";
+    delete integrator;
+    config_path = parser->get_dir_name();
 }
 
 
@@ -139,3 +132,5 @@ void Presenter::read_config_path() {
     std:: cout << "Enter configuration name: ";
     std::cin >> config_name;
 }
+
+Presenter* Presenter::ptr = nullptr;
