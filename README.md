@@ -11,7 +11,7 @@ Supported methods:
 ### Euler's method:
 ![Euler](euler.png "Case: Broucke A 2.yaml")
 ### Second-order Runge-Kutta method:
-![RK2](rk2_.png "Case: Broucke A 2.yaml")
+![RK2](rk2.png "Case: Broucke A 2.yaml")
 
 
 Overleaf Tex file [Overleaf](https://www.overleaf.com/project/6b171f64825d72c76c6f9d2e/share#07f16052ec29ef9edcf49926b5969f445dc62133655ec9db)
