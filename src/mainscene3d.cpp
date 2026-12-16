@@ -20,7 +20,7 @@ MainScene2d(dim, new_bodies_number, new_steps, draw_every, new_positions),
 
 
 void MainScene3d::initializeGL() {
-    glClearColor(1.0, 1.0, 1.0, 1.0);
+    glClearColor(0.0, 0.0, 0.0, 1.0);
     glEnable(GL_POINT_SMOOTH);
     glEnable(GL_DEPTH_TEST);
     glDepthFunc(GL_LEQUAL);
@@ -42,8 +42,8 @@ void MainScene3d::resizeGL(int w, int h) {
 
 void MainScene3d::paintGL() {
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
-    double radius = 0.03 * sceneSize;
-    double linewidth = 4.0;
+    double radius = 0.05 * sceneSize;
+    double linewidth = 5.0;
     glLineWidth(linewidth);
     glPointSize(linewidth);
     glLoadIdentity();

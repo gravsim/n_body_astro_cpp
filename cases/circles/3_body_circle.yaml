@@ -27,7 +27,7 @@ bodies:
     mass: 1
     radius: 1
     position:
-    - 1
+    - 0.0
     - 0.0
     - 0.0
     velocity:

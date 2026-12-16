@@ -110,7 +110,6 @@ void Presenter::calculate() {
     std::chrono::duration<double, std::milli> ms = t2 - t1;
     std::cout << "Calculation time: " << ms.count() / 1000 << " sec\n";
     std::cout << "Calculations complete. \n";
-    delete integrator;
     config_path = parser->get_dir_name();
 }
 

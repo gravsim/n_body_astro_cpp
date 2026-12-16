@@ -32,7 +32,7 @@ MainScene2d::MainScene2d(int dim, int new_bodies_number, int new_steps, int draw
 
 
 void MainScene2d::initializeGL() {
-    glClearColor(1.0, 1.0, 1.0, 1.0);
+    glClearColor(0.0, 0.0, 0.0, 1.0);
     glEnable(GL_POINT_SMOOTH);
     glEnable(GL_DEPTH_TEST);
 }
@@ -53,8 +53,8 @@ void MainScene2d::resizeGL(int w, int h) {
 
 void MainScene2d::paintGL() {
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
-    double radius = 0.02;
-    double linewidth = 3.0;
+    double radius = 0.04;
+    double linewidth = 4.0;
     glLineWidth(linewidth);
     glPointSize(linewidth);
     glLoadIdentity();
@@ -70,7 +70,7 @@ void MainScene2d::paintGL() {
 
 
 void MainScene2d::set_color(int body_index) {
-    GLfloat colors[10][3] = {{1, 0, 0}, {0, 1, 0}, {0.1, 0.4, 1}, {1, 1, 0}};
+    GLfloat colors[10][3] = {{0.9, 0.9, 0}, {0.8, 0.1, 0.9}, {0.1, 1, 0.1}, {1, 1, 0}};
     if (bodies_number <= 4) {
         glColor3fv(colors[body_index]);
     } else {
