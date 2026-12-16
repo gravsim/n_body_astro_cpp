@@ -1,50 +1,19 @@
 #pragma once
-#include "body.hpp"
 #include "parser.hpp"
-
+#include "integrators.hpp"
 
 class Integrator_Factory {
 
 public:
-    explicit creat_integrator(Parser_compute* parser);
-
+    virtual ~Integrator_Factory() = default;
+    virtual Integrator* create_integrator(Parser_compute* parser) const = 0;
+    void run(Parser_compute* parser, double* milliseconds);
 };
 
-
-class Euler_Factory: public Integrator_Factory {
-protected:
-    Vec3* accelerations;
+template <class T>
+class Concrete_Factory: public Integrator_Factory {
 public:
-    explicit Euler(Parser_compute* parser);
-    ~Euler() override;
-    void make_step() override;
+    Integrator* create_integrator(Parser_compute* parser) const override;
 };
 
-
-class Semi_Implicit_Euler: public Integrator {
-public:
-    explicit Semi_Implicit_Euler(Parser_compute* parser);
-    void make_step() override;
-};
-
-
-class RK2: public Integrator {
-protected:
-    Vec3* half_velocities;
-    Vec3* half_positions;
-public:
-    explicit RK2(Parser_compute* parser);
-    ~RK2() override;
-    void make_step() override;
-};
-
-
-class Verlet: public Integrator {
-protected:
-    Vec3* old_positions;
-    Vec3* accelerations;
-public:
-    explicit Verlet(Parser_compute* parser);
-    ~Verlet() override;
-    void make_step() override;
-};
+Integrator_Factory* get_integrator_factory(Parser_compute* parser);

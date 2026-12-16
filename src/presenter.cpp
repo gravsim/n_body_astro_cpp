@@ -1,10 +1,9 @@
 
-#include "integrators.hpp"
+#include "integrator_factory.hpp"
 #include "mainscene2d.hpp"
 #include "mainscene3d.hpp"
 
 #include <iostream>
-#include <filesystem>
 #include <QApplication>
 
 #include "presenter.hpp"
@@ -92,23 +91,12 @@ void Presenter::calculate() {
     config_path = "cases/" + config_path;
     Parser_compute* parser = Parser_compute::get_instance(config_path, config_name);
     parser->set_directory();
-    Integrator* integrator;
-    if (parser->get_integrator() == "semi_implicit_euler") {
-        integrator = new Semi_Implicit_Euler(parser);
-    } else if (parser->get_integrator() == "rk2") {
-        integrator = new RK2(parser);
-    } else if (parser->get_integrator() == "verlet") {
-        integrator = new Verlet(parser);
-    } else {
-        integrator = new Euler(parser);
-    }
+    Integrator_Factory* factory = get_integrator_factory(parser);
     print_config_info(*parser);
     std::cout << "\nCalculations started.\n";
-    auto t1 = std::chrono::high_resolution_clock::now();
-    integrator->simulate();
-    auto t2 = std::chrono::high_resolution_clock::now();
-    std::chrono::duration<double, std::milli> ms = t2 - t1;
-    std::cout << "Calculation time: " << ms.count() / 1000 << " sec\n";
+    double milliseconds;
+    factory->run(parser, &milliseconds);
+    std::cout << "Calculation time: " << milliseconds / 1000 << " sec\n";
     std::cout << "Calculations complete. \n";
     config_path = parser->get_dir_name();
 }

@@ -34,6 +34,7 @@ qt_add_executable(n_body_astro_cpp
         src/integrators.cpp
         src/presenter.cpp
         src/parser.cpp
+        src/integrator_factory.cpp
 )
 
 target_link_libraries(n_body_astro_cpp PRIVATE
